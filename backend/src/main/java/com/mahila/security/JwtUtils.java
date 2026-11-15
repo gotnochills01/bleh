@@ -2,6 +2,7 @@ package com.mahila.security;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +17,14 @@ public class JwtUtils {
 
     @Value("${mahila.jwt.expiration-ms}")
     private int jwtExpirationMs;
+
+    @PostConstruct
+    public void validateConfiguration() {
+        getSigningKey();
+        if (jwtExpirationMs <= 0) {
+            throw new IllegalStateException("JWT expiration must be positive.");
+        }
+    }
 
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(jwtSecret.getBytes());

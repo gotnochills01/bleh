@@ -5,7 +5,7 @@
     android:id="@+id/period_tracker_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="@drawable/bg_screen"
     tools:context=".PeriodTrackerActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -50,14 +50,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="24dp"
+                    android:background="@drawable/bg_brand_hero">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Current cycle"
                         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                        android:textColor="?attr/colorOnPrimaryContainer" />
+                        android:textColor="@color/white" />
 
                     <TextView
                         android:id="@+id/text_cycle_day"
@@ -67,8 +68,30 @@
                         android:gravity="center"
                         android:text="No period logged yet"
                         android:textAlignment="center"
-                        android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
-                        android:textColor="?attr/colorOnPrimaryContainer" />
+                        android:textAppearance="@style/TextAppearance.Mahila.DisplaySmall"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:id="@+id/text_cycle_phase"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Cycle phase not predicted"
+                        android:textColor="@color/white"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progress_tracker_cycle"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="8dp"
+                        android:max="1"
+                        android:progress="0"
+                        app:indicatorColor="@color/white"
+                        app:trackColor="#66FFFFFF"
+                        app:trackCornerRadius="8dp" />
 
                     <TextView
                         android:id="@+id/text_next_period"
@@ -76,10 +99,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:gravity="center"
-                        android:text="Log your last period start to see your next expected date."
+                        android:text="A personal estimate requires at least three period starts (two historical intervals)."
                         android:textAlignment="center"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnPrimaryContainer" />
+                        android:textColor="@color/white" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -122,7 +145,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="Select Last Period Date"
-                app:cornerRadius="20dp" />
+                app:cornerRadius="28dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

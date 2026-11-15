@@ -23,7 +23,7 @@
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:layout_gravity="center"
-            android:src="@drawable/ic_ai_sparkle"
+            android:src="@drawable/ic_mahila_mark"
             app:tint="?attr/colorPrimary" />
     </com.google.android.material.card.MaterialCardView>
 

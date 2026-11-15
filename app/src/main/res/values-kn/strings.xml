@@ -31,7 +31,7 @@
     <string name="title_health_insights">ಆರೋಗ್ಯ ಮುನ್ನೋಟಗಳು</string>
     <string name="title_reminders">ಮುಂಬರುವ ಜ್ಞಾಪನೆಗಳು</string>
     <string name="title_ai_suggestions">AI ಸಲಹೆಗಳು</string>
-    <string name="ai_disclaimer">AI ಸಹಾಯಕ ಶೈಕ್ಷಣಿಕ ಮಾಹಿತಿಯನ್ನು ಮಾತ್ರ ನೀಡುತ್ತದೆ. ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.</string>
+    <string name="ai_disclaimer">AI ಸಹಾಯಕ ಸಾಮಾನ್ಯ ಶೈಕ್ಷಣಿಕ ಮಾಹಿತಿಯನ್ನು ನೀಡುತ್ತದೆ; ರೋಗನಿರ್ಣಯ ಮಾಡುವುದಿಲ್ಲ. ಉತ್ತರಗಳಿಗಾಗಿ ನಿಮ್ಮ ಸಂದೇಶಗಳನ್ನು Google Gemini ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ; ಗುರುತಿಸಬಹುದಾದ ವಿವರಗಳನ್ನು ಹಂಚಬೇಡಿ. ವೈದ್ಯಕೀಯ ಆರೈಕೆಗಾಗಿ ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.</string>
 
     <string name="language_english">English</string>
     <string name="language_kannada">ಕನ್ನಡ</string>
@@ -144,7 +144,7 @@
     <string name="thinking">ಯೋಚಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="send">ಕಳುಹಿಸಿ</string>
     <string name="please_enter_prompt">ದಯವಿಟ್ಟು ಪ್ರಶ್ನೆ ಅಥವಾ ಸೂಚನೆಯನ್ನು ನಮೂದಿಸಿ</string>
-    <string name="ai_fallback_notice">AI ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ. ಇದು ಸ್ಥಳೀಯ ಶೈಕ್ಷಣಿಕ ಬ್ಯಾಕಪ್‌ ಆಗಿದೆ, Gemini-ಜನರಿತ ಉತ್ತರವಲ್ಲ.</string>
+    <string name="ai_fallback_notice">AI ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="language_selection_required">ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="sign_up">ಸೈನ್ ಅಪ್</string>
     <string name="guest_mode_required_period">ಅತಿಥಿ ಮೋಡ್: ರಜೋವಧಿ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ದಯವಿಟ್ಟು ಲಾಗ್ ಇನ್ ಮಾಡಿ.</string>

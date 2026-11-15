@@ -61,9 +61,9 @@ public class WelcomeActivity extends AppCompatActivity {
         }
 
         if (name != null && !name.isEmpty() && !name.equals("User")) {
-            txtWelcome.setText("Welcome, " + name + " 👋");
+            txtWelcome.setText("Welcome, " + name);
         } else {
-            txtWelcome.setText("Welcome! 👋");
+            txtWelcome.setText("Welcome!");
         }
 
         btnContinue.setOnClickListener(v -> {

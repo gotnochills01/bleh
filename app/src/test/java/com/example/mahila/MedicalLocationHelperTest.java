@@ -1,6 +1,6 @@
 package com.example.mahila;
 
-import com.google.android.gms.maps.model.LatLng;
+import org.osmdroid.util.GeoPoint;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -14,7 +14,7 @@ public class MedicalLocationHelperTest {
 
     @Test
     public void testValidLocationFormatsCoordinates() {
-        String formatted = MedicalLocationHelper.formatLocation(new LatLng(28.6139, 77.2090));
+        String formatted = MedicalLocationHelper.formatLocation(new GeoPoint(28.6139, 77.2090));
         assertEquals("28.6139, 77.2090", formatted);
     }
 

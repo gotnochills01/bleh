@@ -4,19 +4,56 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/bg_warm_ivory">
+    android:background="@drawable/bg_screen_reverse">
 
     <!-- Top Medical Disclaimer Banner -->
     <TextView
         android:id="@+id/tv_disclaimer_banner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/warm_sand"
-        android:textColor="@color/deep_plum"
-        android:padding="12dp"
-        android:textSize="12sp"
+        android:background="?attr/colorSurfaceContainer"
+        android:textColor="?attr/colorOnSurface"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:textSize="11sp"
         android:fontFamily="@font/nunito"
         android:text="@string/ai_disclaimer" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/group_ai_suggestions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_ai_track"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="How can I track cycle changes?" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_ai_cramps"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="What can cause cramps?" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_ai_care"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="When should I seek care?" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
 
     <!-- Chat Messages Scroll Container -->
     <ScrollView
@@ -41,13 +78,14 @@
         android:orientation="horizontal"
         android:padding="12dp"
         android:gravity="center_vertical"
-        android:background="@color/white">
+        android:background="?attr/colorSurfaceContainerLow">
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:minHeight="56dp"
+            style="@style/Widget.Mahila.TextInputLayout"
             app:boxCornerRadiusTopStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
@@ -56,9 +94,13 @@
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_ai_prompt"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
                 android:hint="Ask about symptoms, diet, or PCOS..."
                 android:fontFamily="@font/nunito"
+                android:inputType="textCapSentences|textMultiLine"
+                android:imeOptions="actionSend"
+                android:maxLines="3"
                 android:textSize="14sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -69,6 +111,15 @@
             android:text="Send"
             android:fontFamily="@font/nunito"
             android:layout_marginStart="8dp" />
+
+        <ProgressBar
+            android:id="@+id/progress_ai"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="8dp"
+            android:indeterminateTint="@color/muted_rose"
+            android:visibility="gone" />
     </LinearLayout>
 
 </LinearLayout>

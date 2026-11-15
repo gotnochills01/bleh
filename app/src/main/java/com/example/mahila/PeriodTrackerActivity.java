@@ -14,8 +14,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.mahila.notifications.ReminderScheduler;
+import com.example.mahila.utils.CycleCalculator;
+import java.util.ArrayList;
+import java.util.List;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -30,6 +34,8 @@ public class PeriodTrackerActivity extends AppCompatActivity {
     private TextView cycleDayText;
     private TextView nextPeriodText;
     private TextView lastPeriodText;
+    private TextView phaseText;
+    private LinearProgressIndicator cycleProgress;
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
 
     @Override
@@ -58,6 +64,8 @@ public class PeriodTrackerActivity extends AppCompatActivity {
         cycleDayText = findViewById(R.id.text_cycle_day);
         nextPeriodText = findViewById(R.id.text_next_period);
         lastPeriodText = findViewById(R.id.text_last_period);
+        phaseText = findViewById(R.id.text_cycle_phase);
+        cycleProgress = findViewById(R.id.progress_tracker_cycle);
 
         MaterialButton logButton = findViewById(R.id.button_log_period);
         logButton.setOnClickListener(v -> showDatePicker());
@@ -145,41 +153,39 @@ public class PeriodTrackerActivity extends AppCompatActivity {
     }
 
     private void showCycleInfo() {
-        long lastPeriodMillis = getLastPeriodMillisForUser();
-        if (lastPeriodMillis <= 0L) {
+        String email = preferences.getCurrentUserEmail();
+        List<Long> history = new java.util.ArrayList<>();
+        if (email != null && !email.isEmpty()) {
+            try (Cursor cursor = dbHelper.getPeriod(email)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int col = cursor.getColumnIndex(DatabaseHelper.KEY_PERIOD_DATE);
+                    do { if (col >= 0 && !cursor.isNull(col)) history.add(cursor.getLong(col)); } while (cursor.moveToNext());
+                }
+            }
+        }
+        CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(history, 0);
+        if (history.isEmpty()) {
             cycleDayText.setText("No period logged yet");
-            nextPeriodText.setText("Log your last period start to see your next expected date.");
+            phaseText.setText("Log a period start to begin");
+            cycleProgress.setProgress(0);
+            nextPeriodText.setText("Not enough data to estimate. Add at least three period starts to provide two historical cycle intervals.");
             lastPeriodText.setText("Not saved yet");
             return;
         }
-
-        Calendar lastPeriod = startOfDay(lastPeriodMillis);
-        Calendar today = startOfToday();
-        Calendar nextPeriod = startOfDay(lastPeriodMillis);
-        nextPeriod.add(Calendar.DAY_OF_YEAR, AppPreferences.CYCLE_LENGTH_DAYS);
-
-        long daysSinceStart = daysBetween(lastPeriod, today);
-        int cycleDay = (int) daysSinceStart + 1;
-        long daysUntilNext = daysBetween(today, nextPeriod);
-
-        cycleDayText.setText("Day " + cycleDay + " of " + AppPreferences.CYCLE_LENGTH_DAYS);
-        lastPeriodText.setText("Started on " + dateFormat.format(new Date(lastPeriodMillis)));
-
-        if (daysUntilNext > 1) {
-            nextPeriodText.setText("Next period expected on " + dateFormat.format(nextPeriod.getTime())
-                    + " (" + daysUntilNext + " days).");
-        } else if (daysUntilNext == 1) {
-            nextPeriodText.setText("Next period expected tomorrow ("
-                    + dateFormat.format(nextPeriod.getTime()) + ").");
-        } else if (daysUntilNext == 0) {
-            nextPeriodText.setText("Next period expected today.");
+        lastPeriodText.setText("Latest start: " + info.lastPeriodStartDate);
+        if (!info.isEstimated) {
+            cycleDayText.setText(info.cycleDay > 0 ? "Cycle day " + info.cycleDay : "Cycle estimate unavailable");
+            phaseText.setText(info.currentPhase);
+            cycleProgress.setProgress(0);
+            nextPeriodText.setText(info.nextPeriodDate + ". " + info.statusMessage);
         } else {
-            long daysLate = Math.abs(daysUntilNext);
-            nextPeriodText.setText("Next period was expected on " + dateFormat.format(nextPeriod.getTime())
-                    + " (" + daysLate + " day(s) ago). Log a new start date if it has begun.");
+            cycleDayText.setText("Cycle day " + info.cycleDay + " since last start");
+            phaseText.setText(info.currentPhase);
+            cycleProgress.setMax(Math.max(1, (int) Math.round(info.averageCycleLength)));
+            cycleProgress.setProgress(Math.min(cycleProgress.getMax(), info.cycleDay));
+            nextPeriodText.setText("Estimated next period: " + info.nextPeriodDate + ". " + info.statusMessage);
         }
     }
-
     private Calendar startOfToday() {
         return startOfDay(System.currentTimeMillis());
     }

@@ -13,7 +13,7 @@ import com.example.mahila.api.ApiClient;
 import com.example.mahila.api.ApiService;
 import com.example.mahila.api.TokenManager;
 import com.example.mahila.dto.NutritionDTO;
-import com.example.mahila.utils.CycleCalculator;
+import com.example.mahila.utils.NutritionFilterRules;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.ChipGroup;
 
@@ -29,6 +29,8 @@ public class NutritionActivity extends AppCompatActivity {
     private TokenManager tokenManager;
     private RecyclerView rvNutrition;
     private TextView tvEmptyNutrition;
+    private TextView tvNutritionStatus;
+    private View btnRetryNutrition;
     private ChipGroup chipGroupPhase, chipGroupDiet, chipGroupBudget;
 
     private String selectedPhase = "ALL";
@@ -37,6 +39,7 @@ public class NutritionActivity extends AppCompatActivity {
 
     private final List<NutritionDTO> list = new ArrayList<>();
     private NutritionAdapter adapter;
+    private int requestGeneration;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +58,9 @@ public class NutritionActivity extends AppCompatActivity {
 
         rvNutrition = findViewById(R.id.rv_nutrition);
         tvEmptyNutrition = findViewById(R.id.tv_empty_nutrition);
+        tvNutritionStatus = findViewById(R.id.tv_nutrition_status);
+        btnRetryNutrition = findViewById(R.id.btn_retry_nutrition);
+        btnRetryNutrition.setOnClickListener(v -> loadNutritionData());
         chipGroupPhase = findViewById(R.id.chip_group_phase);
         chipGroupDiet = findViewById(R.id.chip_group_diet);
         chipGroupBudget = findViewById(R.id.chip_group_budget);
@@ -63,49 +69,15 @@ public class NutritionActivity extends AppCompatActivity {
         adapter = new NutritionAdapter(this, list);
         rvNutrition.setAdapter(adapter);
 
-        detectActiveCyclePhase();
+        chipGroupPhase.check(R.id.chip_all_phases);
         setupFilterListeners();
+        TextView btnReset = findViewById(R.id.btn_reset_nutrition_filters);
+        btnReset.setOnClickListener(v -> {
+            selectedPhase = "ALL"; selectedDiet = "ALL"; selectedBudget = "ALL";
+            chipGroupPhase.check(R.id.chip_all_phases); chipGroupDiet.check(R.id.chip_diet_all); chipGroupBudget.check(R.id.chip_budget_all);
+            loadNutritionData();
+        });
         loadNutritionData();
-    }
-
-    private void detectActiveCyclePhase() {
-        String email = tokenManager.getUserEmail();
-        if (email == null) email = "guest@mahila.local";
-
-        Cursor cursor = dbHelper.getPeriod(email);
-        long lastPeriodMs = -1;
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                int idxDate = cursor.getColumnIndex(DatabaseHelper.KEY_PERIOD_DATE);
-                if (idxDate >= 0) {
-                    lastPeriodMs = cursor.getLong(idxDate);
-                }
-            }
-            cursor.close();
-        }
-
-        if (lastPeriodMs > 0) {
-            CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfo(lastPeriodMs, 28);
-            if (info != null && info.currentPhase != null) {
-                String phaseStr = info.currentPhase.toLowerCase();
-                if (phaseStr.contains("menstrual")) {
-                    selectedPhase = "MENSTRUAL";
-                    chipGroupPhase.check(R.id.chip_menstrual);
-                } else if (phaseStr.contains("follicular")) {
-                    selectedPhase = "FOLLICULAR";
-                    chipGroupPhase.check(R.id.chip_follicular);
-                } else if (phaseStr.contains("ovulat")) {
-                    selectedPhase = "OVULATORY";
-                    chipGroupPhase.check(R.id.chip_ovulatory);
-                } else if (phaseStr.contains("luteal")) {
-                    selectedPhase = "LUTEAL";
-                    chipGroupPhase.check(R.id.chip_luteal);
-                } else {
-                    selectedPhase = "ALL";
-                    chipGroupPhase.check(R.id.chip_all_phases);
-                }
-            }
-        }
     }
 
     private void setupFilterListeners() {
@@ -137,28 +109,16 @@ public class NutritionActivity extends AppCompatActivity {
     private void loadNutritionData() {
         // Load offline cached items first
         loadFromLocalCache();
+        final int generation = ++requestGeneration;
+        tvNutritionStatus.setText("Refreshing recommendations from the configured data service…");
+        btnRetryNutrition.setVisibility(View.GONE);
 
         // Query remote Spring Boot backend
-        StringBuilder endpoint = new StringBuilder(ApiService.NUTRITION);
-        boolean hasParam = false;
-
-        if (!"ALL".equalsIgnoreCase(selectedPhase)) {
-            endpoint.append("?phase=").append(selectedPhase);
-            hasParam = true;
-        }
-
-        if (!"ALL".equalsIgnoreCase(selectedDiet)) {
-            endpoint.append(hasParam ? "&" : "?").append("dietaryType=").append(selectedDiet);
-            hasParam = true;
-        }
-
-        if (!"ALL".equalsIgnoreCase(selectedBudget)) {
-            endpoint.append(hasParam ? "&" : "?").append("budgetLevel=").append(selectedBudget);
-        }
-
-        ApiClient.getRequest(this, endpoint.toString(), new ApiClient.ApiCallback<String>() {
+        String endpoint = NutritionFilterRules.endpoint(ApiService.NUTRITION, selectedPhase, selectedDiet, selectedBudget);
+        ApiClient.getRequest(this, endpoint, new ApiClient.ApiCallback<String>() {
             @Override
             public void onSuccess(String response) {
+                if (generation != requestGeneration || isFinishing()) return;
                 try {
                     JSONArray arr = new JSONArray(response);
                     List<NutritionDTO> remoteList = new ArrayList<>();
@@ -180,19 +140,26 @@ public class NutritionActivity extends AppCompatActivity {
                         remoteList.add(new NutritionDTO(id, p, cat, food, nut, ben, dt, bgt, ev, warn, url));
                     }
 
-                    if (!remoteList.isEmpty()) {
-                        list.clear();
-                        list.addAll(remoteList);
-                        updateUiState();
-                    }
+                    list.clear();
+                    list.addAll(remoteList);
+                    updateUiState();
+                    tvNutritionStatus.setText(remoteList.isEmpty()
+                            ? "The data service returned no recommendations for these filters. Try All or change a filter."
+                            : "Recommendations loaded from the configured data service. They are general information, not personalized medical advice.");
+                    btnRetryNutrition.setVisibility(View.GONE);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    tvNutritionStatus.setText("The data service response could not be read. "
+                            + (list.isEmpty() ? "No saved recommendations are available." : "Showing saved recommendations, which may be outdated."));
+                    btnRetryNutrition.setVisibility(View.VISIBLE);
                 }
             }
 
             @Override
             public void onError(String message) {
-                // Backend unreachable, fallback maintained silently via SQLite
+                if (generation != requestGeneration || isFinishing()) return;
+                tvNutritionStatus.setText("Could not refresh recommendations: " + message
+                        + (list.isEmpty() ? ". No saved recommendations match these filters." : ". Showing saved recommendations, which may be outdated."));
+                btnRetryNutrition.setVisibility(View.VISIBLE);
             }
         });
     }
@@ -225,10 +192,14 @@ public class NutritionActivity extends AppCompatActivity {
     private void updateUiState() {
         adapter.notifyDataSetChanged();
         if (list.isEmpty()) {
+            tvEmptyNutrition.setText("No recommendations match these filters. Try All Phases, All Diets, or All Budgets.");
             tvEmptyNutrition.setVisibility(View.VISIBLE);
+            findViewById(R.id.btn_reset_nutrition_filters).setVisibility(View.VISIBLE);
             rvNutrition.setVisibility(View.GONE);
         } else {
+            tvEmptyNutrition.setText("");
             tvEmptyNutrition.setVisibility(View.GONE);
+            findViewById(R.id.btn_reset_nutrition_filters).setVisibility(View.GONE);
             rvNutrition.setVisibility(View.VISIBLE);
         }
     }

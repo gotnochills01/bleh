@@ -1,22 +1,22 @@
 package com.example.mahila;
 
-import com.google.android.gms.maps.model.LatLng;
+import org.osmdroid.util.GeoPoint;
 
 public final class MedicalLocationHelper {
 
     private MedicalLocationHelper() {
     }
 
-    public static boolean isValidLocation(LatLng location) {
+    public static boolean isValidLocation(GeoPoint location) {
         if (location == null) {
             return false;
         }
 
-        if (!Double.isFinite(location.latitude) || !Double.isFinite(location.longitude)) {
+        if (!Double.isFinite(location.getLatitude()) || !Double.isFinite(location.getLongitude())) {
             return false;
         }
 
-        return Math.abs(location.latitude) <= 90.0 && Math.abs(location.longitude) <= 180.0;
+        return Math.abs(location.getLatitude()) <= 90.0 && Math.abs(location.getLongitude()) <= 180.0;
     }
 
     public static String buildUnavailableMessage(String category) {
@@ -24,10 +24,10 @@ public final class MedicalLocationHelper {
         return "Location unavailable. Use GPS or enter a city name above to search for " + cleanCategory + " nearby.";
     }
 
-    public static String formatLocation(LatLng location) {
+    public static String formatLocation(GeoPoint location) {
         if (!isValidLocation(location)) {
             return "Location unavailable";
         }
-        return String.format(java.util.Locale.US, "%.4f, %.4f", location.latitude, location.longitude);
+        return String.format(java.util.Locale.US, "%.4f, %.4f", location.getLatitude(), location.getLongitude());
     }
 }

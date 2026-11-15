@@ -14,4 +14,5 @@ public class MoodDTO {
     private Integer intensity;
     private LocalDate loggedDate;
     private String notes;
+    private String clientRecordId;
 }

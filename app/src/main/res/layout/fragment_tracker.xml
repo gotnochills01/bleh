@@ -3,25 +3,42 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="@drawable/bg_screen"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp"
+        android:padding="16dp"
         android:paddingBottom="56dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Period &amp; Mood Journal"
-            android:textSize="26sp"
+            android:text="Track your cycle"
+            android:textSize="21sp"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             android:fontFamily="@font/nunito" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Browse months and tap a date to log a period day. Future dates are view-only."
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="13sp"
+            android:fontFamily="@font/nunito"
+            android:layout_marginBottom="4dp" />
+
+        <CalendarView
+            android:id="@+id/period_calendar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="?attr/colorSurfaceContainerLow"
+            android:contentDescription="Period history calendar" />
 
         <!-- Period Logging Card -->
         <com.google.android.material.card.MaterialCardView
@@ -30,20 +47,20 @@
             app:cardCornerRadius="20dp"
             app:cardElevation="1dp"
             app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp"
+            app:strokeWidth="0dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
-            android:layout_marginBottom="20dp">
+            android:layout_marginBottom="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Log Period Entry"
+                    android:text="Period logging"
                     android:textSize="18sp"
                     android:textColor="?attr/colorPrimary"
                     android:textStyle="bold"
@@ -51,18 +68,36 @@
                     android:fontFamily="@font/nunito" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_period_date"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Start Date (YYYY-MM-DD)"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Mahila.TextInputLayout"
                     app:boxCornerRadiusTopStart="14dp"
                     app:boxCornerRadiusTopEnd="14dp"
                     app:boxCornerRadiusBottomStart="14dp"
                     app:boxCornerRadiusBottomEnd="14dp"
-                    android:layout_marginBottom="16dp">
+                    app:endIconMode="custom"
+                    app:endIconDrawable="@drawable/ic_calendar"
+                    app:endIconContentDescription="Choose period start date"
+                    android:layout_marginBottom="12dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_period_date"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="date"
+                        android:fontFamily="@font/nunito" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="End Date (optional, YYYY-MM-DD)"
+                    style="@style/Widget.Mahila.TextInputLayout"
+                    android:layout_marginBottom="12dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_period_end_date"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="date"
@@ -79,48 +114,61 @@
                     android:layout_marginBottom="8dp"
                     android:fontFamily="@font/nunito" />
 
-                <!-- M3 Flow Selection Chips -->
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/cg_flow_level"
+                <!-- Illustrated circular flow selectors with visible labels -->
+                <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:scrollbars="none"
+                    android:layout_marginBottom="2dp">
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/cg_flow_level"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
                     app:singleSelection="true"
-                    app:selectionRequired="true"
-                    android:layout_marginBottom="16dp">
+                    app:selectionRequired="true">
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_flow_light"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Light"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        android:contentDescription="Light flow"
+                        app:icon="@drawable/ic_drop_outline"
+                        android:checked="false" />
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_flow_medium"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Medium"
                         android:checked="true"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:contentDescription="Medium flow"
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        app:icon="@drawable/ic_drop_medium" />
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_flow_heavy"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Heavy"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        android:contentDescription="Heavy flow"
+                        app:icon="@drawable/ic_drop_heavy" />
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_flow_spotting"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Spotting"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
-                </com.google.android.material.chip.ChipGroup>
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        android:contentDescription="Spotting flow"
+                        app:icon="@drawable/ic_drop_spotting" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Light" />
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Medium" />
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Heavy" />
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Spotting" />
+                </LinearLayout>
+                </LinearLayout>
+                </HorizontalScrollView>
 
                 <TextView
                     android:id="@+id/tv_pain_label"
@@ -141,16 +189,84 @@
                     android:valueTo="10"
                     android:stepSize="1"
                     android:value="3"
-                    android:layout_marginBottom="20dp" />
+                    android:contentDescription="Pain level from zero to ten"
+                    android:minHeight="48dp"
+                    android:layout_marginBottom="14dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_save_period"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="52dp"
                     android:text="Save Period Entry"
                     android:textSize="16sp"
-                    app:cornerRadius="14dp"
+                    app:cornerRadius="28dp"
                     android:fontFamily="@font/nunito" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="1dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+            android:layout_marginBottom="14dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Daily flow for selected date"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/nunito" />
+                <TextView
+                    android:id="@+id/tv_selected_flow_date"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/tg_daily_flow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    app:singleSelection="true"
+                    app:selectionRequired="true">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_daily_flow_light"
+                        style="@style/Widget.Mahila.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Light" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_daily_flow_medium"
+                        style="@style/Widget.Mahila.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Medium" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_daily_flow_heavy"
+                        style="@style/Widget.Mahila.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Heavy" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_save_daily_flow"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Save daily flow"
+                    style="@style/Widget.Mahila.Button.Secondary"
+                    android:layout_marginTop="8dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -161,15 +277,15 @@
             app:cardCornerRadius="20dp"
             app:cardElevation="1dp"
             app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp"
-            app:cardBackgroundColor="?attr/colorSecondaryContainer"
-            android:layout_marginBottom="20dp">
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+            android:layout_marginBottom="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -181,65 +297,76 @@
                     android:layout_marginBottom="12dp"
                     android:fontFamily="@font/nunito" />
 
-                <!-- M3 Mood Selection Chips -->
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/cg_mood_type"
+                <!-- Illustrated circular mood selectors with visible labels -->
+                <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:scrollbars="none"
+                    android:layout_marginBottom="12dp">
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/cg_mood_type"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
                     app:singleSelection="true"
-                    app:selectionRequired="true"
-                    android:layout_marginBottom="16dp">
+                    app:selectionRequired="true">
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_mood_happy"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="😊 Happy"
                         android:checked="true"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:contentDescription="Happy mood"
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        app:icon="@drawable/ic_scrapbook_daisy" />
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_mood_calm"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="😌 Calm"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:contentDescription="Calm mood"
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        app:icon="@drawable/ic_toggle_leaf" />
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_mood_sad"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="😔 Sad"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:contentDescription="Sad mood"
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        app:icon="@drawable/ic_scrapbook_lavender" />
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_mood_anxious"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="😰 Anxious"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:contentDescription="Anxious mood"
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        app:icon="@drawable/ic_scrapbook_lavender" />
 
-                    <com.google.android.material.chip.Chip
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/chip_mood_angry"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="😠 Irritated"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
-                </com.google.android.material.chip.ChipGroup>
+                        android:contentDescription="Irritated mood"
+                        style="@style/Widget.Mahila.Button.BotanicalToggle"
+                        app:icon="@drawable/ic_toggle_leaf" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Happy" />
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Calm" />
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Sad" />
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Anxious" />
+                    <TextView style="@style/Widget.Mahila.BotanicalToggleLabel" android:text="Irritated" />
+                </LinearLayout>
+                </LinearLayout>
+                </HorizontalScrollView>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_save_mood"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="52dp"
                     android:text="Record Mood Entry"
                     android:textSize="15sp"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    app:cornerRadius="14dp"
+                    style="@style/Widget.Mahila.Button.Secondary"
+                    app:cornerRadius="28dp"
                     android:fontFamily="@font/nunito" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -259,11 +386,27 @@
             android:id="@+id/tv_empty_period_history"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No period recorded yet. Log your first period above to unlock predictions."
+            android:text="Add period starts to build your history. A personal estimate needs at least three starts."
             android:textSize="14sp"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             android:fontFamily="@font/nunito" />
+
+        <TextView
+            android:id="@+id/tv_period_history_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="13sp"
+            android:layout_marginBottom="10dp"
+            android:fontFamily="@font/nunito" />
+
+        <LinearLayout
+            android:id="@+id/container_daily_flow_history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="12dp" />
 
         <LinearLayout
             android:id="@+id/container_period_history"

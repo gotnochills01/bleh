@@ -13,4 +13,5 @@ public class ContactDTO {
     private String phoneNumber;
     private String category; // MOTHER, FATHER, FRIEND, DOCTOR, RELATIVE, OTHER
     private Boolean isFavorite;
+    private String clientRecordId;
 }

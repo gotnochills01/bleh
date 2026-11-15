@@ -5,15 +5,18 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import com.example.mahila.utils.PeriodDateRules;
+import java.util.UUID;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "mahila.db";
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 9;
 
     // Table Names
     public static final String TABLE_USERS = "users";
     public static final String TABLE_PERIODS = "periods";
+    public static final String TABLE_PERIOD_FLOW_LOGS = "period_flow_logs";
     public static final String TABLE_SYMPTOMS = "symptoms";
     public static final String TABLE_CONTACTS = "contacts";
     public static final String TABLE_MOODS = "moods";
@@ -24,6 +27,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String KEY_ID = "id";
     public static final String KEY_USER_EMAIL = "user_email";
     public static final String KEY_IS_SYNCED = "is_synced";
+    public static final String KEY_CLIENT_RECORD_ID = "client_record_id";
+    public static final String KEY_IS_DELETED = "is_deleted";
 
     // Users Table Columns
     public static final String KEY_NAME = "name";
@@ -41,8 +46,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Periods Table Columns
     public static final String KEY_PERIOD_DATE = "period_date";
+    public static final String KEY_PERIOD_END_DATE = "end_date";
     public static final String KEY_FLOW_LEVEL = "flow_level";
     public static final String KEY_PAIN_SCALE = "pain_scale";
+    public static final String KEY_FLOW_LOG_DATE = "log_date";
 
     // Symptoms Table Columns
     public static final String KEY_SYMPTOM = "symptom";
@@ -101,8 +108,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + KEY_USER_EMAIL + " TEXT, "
                 + KEY_PERIOD_DATE + " INTEGER, "
+                + KEY_PERIOD_END_DATE + " INTEGER, "
                 + KEY_FLOW_LEVEL + " TEXT DEFAULT 'MEDIUM', "
                 + KEY_PAIN_SCALE + " INTEGER DEFAULT 0, "
+                + KEY_CLIENT_RECORD_ID + " TEXT, "
+                + KEY_IS_DELETED + " INTEGER DEFAULT 0, "
                 + KEY_IS_SYNCED + " INTEGER DEFAULT 0" + ")";
 
         String CREATE_SYMPTOMS_TABLE = "CREATE TABLE " + TABLE_SYMPTOMS + " ("
@@ -111,6 +121,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + KEY_SYMPTOM + " TEXT, "
                 + KEY_SEVERITY + " TEXT DEFAULT 'MODERATE', "
                 + KEY_CREATED_AT + " TEXT, "
+                + KEY_CLIENT_RECORD_ID + " TEXT, "
+                + KEY_IS_DELETED + " INTEGER DEFAULT 0, "
                 + KEY_IS_SYNCED + " INTEGER DEFAULT 0" + ")";
 
         String CREATE_CONTACTS_TABLE = "CREATE TABLE " + TABLE_CONTACTS + " ("
@@ -118,6 +130,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + KEY_USER_EMAIL + " TEXT, "
                 + KEY_CONTACT_NAME + " TEXT, "
                 + KEY_CONTACT_PHONE + " TEXT, "
+                + KEY_CLIENT_RECORD_ID + " TEXT, "
+                + KEY_IS_DELETED + " INTEGER DEFAULT 0, "
                 + KEY_IS_SYNCED + " INTEGER DEFAULT 0" + ")";
 
         String CREATE_MOODS_TABLE = "CREATE TABLE " + TABLE_MOODS + " ("
@@ -126,6 +140,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + KEY_MOOD_TYPE + " TEXT, "
                 + KEY_INTENSITY + " INTEGER DEFAULT 3, "
                 + KEY_LOGGED_DATE + " TEXT, "
+                + KEY_CLIENT_RECORD_ID + " TEXT, "
+                + KEY_IS_DELETED + " INTEGER DEFAULT 0, "
                 + KEY_IS_SYNCED + " INTEGER DEFAULT 0" + ")";
 
         String CREATE_REMINDERS_TABLE = "CREATE TABLE " + TABLE_REMINDERS + " ("
@@ -152,6 +168,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         db.execSQL(CREATE_USERS_TABLE);
         db.execSQL(CREATE_PERIODS_TABLE);
+        createPeriodFlowLogsTable(db);
         db.execSQL(CREATE_SYMPTOMS_TABLE);
         db.execSQL(CREATE_CONTACTS_TABLE);
         db.execSQL(CREATE_MOODS_TABLE);
@@ -218,6 +235,52 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + KEY_SAFETY_WARNINGS + " TEXT, "
                     + KEY_EVIDENCE_URL + " TEXT" + ")";
             db.execSQL(CREATE_NUTRITION_TABLE);
+        }
+        if (oldVersion < 7) {
+            db.execSQL("ALTER TABLE " + TABLE_PERIODS + " ADD COLUMN " + KEY_CLIENT_RECORD_ID + " TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_PERIODS + " ADD COLUMN " + KEY_IS_DELETED + " INTEGER DEFAULT 0");
+            db.execSQL("ALTER TABLE " + TABLE_CONTACTS + " ADD COLUMN " + KEY_CLIENT_RECORD_ID + " TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_CONTACTS + " ADD COLUMN " + KEY_IS_DELETED + " INTEGER DEFAULT 0");
+            db.execSQL("ALTER TABLE " + TABLE_MOODS + " ADD COLUMN " + KEY_CLIENT_RECORD_ID + " TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_MOODS + " ADD COLUMN " + KEY_IS_DELETED + " INTEGER DEFAULT 0");
+            backfillClientIds(db, TABLE_PERIODS);
+            backfillClientIds(db, TABLE_CONTACTS);
+            backfillClientIds(db, TABLE_MOODS);
+        }
+        if (oldVersion < 8) {
+            db.execSQL("ALTER TABLE " + TABLE_SYMPTOMS + " ADD COLUMN " + KEY_CLIENT_RECORD_ID + " TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_SYMPTOMS + " ADD COLUMN " + KEY_IS_DELETED + " INTEGER DEFAULT 0");
+            backfillClientIds(db, TABLE_SYMPTOMS);
+        }
+        if (oldVersion < 9) {
+            db.execSQL("ALTER TABLE " + TABLE_PERIODS + " ADD COLUMN " + KEY_PERIOD_END_DATE + " INTEGER");
+            createPeriodFlowLogsTable(db);
+        }
+    }
+
+    private void createPeriodFlowLogsTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PERIOD_FLOW_LOGS + " ("
+                + KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + KEY_USER_EMAIL + " TEXT NOT NULL, "
+                + KEY_FLOW_LOG_DATE + " TEXT NOT NULL, "
+                + KEY_FLOW_LEVEL + " TEXT NOT NULL, "
+                + KEY_CLIENT_RECORD_ID + " TEXT NOT NULL, "
+                + KEY_IS_DELETED + " INTEGER DEFAULT 0, "
+                + KEY_IS_SYNCED + " INTEGER DEFAULT 0)");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS uq_period_flow_user_date_active ON "
+                + TABLE_PERIOD_FLOW_LOGS + " (" + KEY_USER_EMAIL + ", " + KEY_FLOW_LOG_DATE
+                + ") WHERE " + KEY_IS_DELETED + " = 0");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS uq_period_flow_client_record ON "
+                + TABLE_PERIOD_FLOW_LOGS + " (" + KEY_USER_EMAIL + ", " + KEY_CLIENT_RECORD_ID + ")");
+    }
+
+    private void backfillClientIds(SQLiteDatabase db, String table) {
+        try (Cursor cursor = db.query(table, new String[]{KEY_ID}, KEY_CLIENT_RECORD_ID + " IS NULL", null, null, null, null)) {
+            while (cursor.moveToNext()) {
+                ContentValues values = new ContentValues();
+                values.put(KEY_CLIENT_RECORD_ID, UUID.randomUUID().toString());
+                db.update(table, values, KEY_ID + " = ?", new String[]{String.valueOf(cursor.getLong(0))});
+            }
         }
     }
 
@@ -362,10 +425,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public boolean savePeriod(String userEmail, long periodDate, String flowLevel, int painScale, boolean isSynced) {
+        return savePeriod(userEmail, periodDate, null, flowLevel, painScale, isSynced);
+    }
+
+    public boolean savePeriod(String userEmail, long periodDate, Long periodEndDate, String flowLevel, int painScale, boolean isSynced) {
+        if (userEmail == null || userEmail.trim().isEmpty() || !PeriodDateRules.isValidStartDate(periodDate) || hasPeriodOnDate(userEmail, periodDate, -1)) return false;
+        if (periodEndDate != null && (periodEndDate < periodDate || !PeriodDateRules.isValidStartDate(periodEndDate))) return false;
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_USER_EMAIL, userEmail);
         values.put(KEY_PERIOD_DATE, periodDate);
+        if (periodEndDate != null) values.put(KEY_PERIOD_END_DATE, periodEndDate);
+        values.put(KEY_CLIENT_RECORD_ID, UUID.randomUUID().toString());
         values.put(KEY_FLOW_LEVEL, flowLevel != null ? flowLevel : "MEDIUM");
         values.put(KEY_PAIN_SCALE, painScale);
         values.put(KEY_IS_SYNCED, isSynced ? 1 : 0);
@@ -374,10 +445,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
+    public void markPeriodSynced(String userEmail, long periodDate) {
+        ContentValues values = new ContentValues();
+        values.put(KEY_IS_SYNCED, 1);
+        getWritableDatabase().update(TABLE_PERIODS, values,
+                KEY_USER_EMAIL + " = ? AND " + KEY_PERIOD_DATE + " = ?",
+                new String[]{userEmail, String.valueOf(periodDate)});
+    }
+
     public boolean updatePeriod(long id, String userEmail, long periodDate, String flowLevel, int painScale) {
+        Long existingEndDate = null;
+        try (Cursor cursor = getPeriod(userEmail)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int idIndex = cursor.getColumnIndex(KEY_ID);
+                int endIndex = cursor.getColumnIndex(KEY_PERIOD_END_DATE);
+                do {
+                    if (idIndex >= 0 && cursor.getLong(idIndex) == id) {
+                        if (endIndex >= 0 && !cursor.isNull(endIndex)) existingEndDate = cursor.getLong(endIndex);
+                        break;
+                    }
+                } while (cursor.moveToNext());
+            }
+        }
+        return updatePeriod(id, userEmail, periodDate, existingEndDate, flowLevel, painScale);
+    }
+
+    public boolean updatePeriod(long id, String userEmail, long periodDate, Long periodEndDate, String flowLevel, int painScale) {
+        if (userEmail == null || userEmail.trim().isEmpty() || !PeriodDateRules.isValidStartDate(periodDate) || hasPeriodOnDate(userEmail, periodDate, id)) return false;
+        if (periodEndDate != null && (periodEndDate < periodDate || !PeriodDateRules.isValidStartDate(periodEndDate))) return false;
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_PERIOD_DATE, periodDate);
+        if (periodEndDate == null) values.putNull(KEY_PERIOD_END_DATE);
+        else values.put(KEY_PERIOD_END_DATE, periodEndDate);
         values.put(KEY_FLOW_LEVEL, flowLevel);
         values.put(KEY_PAIN_SCALE, painScale);
         values.put(KEY_IS_SYNCED, 0);
@@ -386,15 +486,53 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return count > 0;
     }
 
+    public boolean hasPeriodOnDate(String userEmail, long periodDate, long excludedId) {
+        if (userEmail == null || userEmail.trim().isEmpty() || !PeriodDateRules.isValidStartDate(periodDate)) return false;
+        try (Cursor cursor = getPeriod(userEmail)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int dateIndex = cursor.getColumnIndex(KEY_PERIOD_DATE);
+                int idIndex = cursor.getColumnIndex(KEY_ID);
+                do {
+                    if (dateIndex < 0 || cursor.isNull(dateIndex)) continue;
+                    if (idIndex >= 0 && cursor.getLong(idIndex) == excludedId) continue;
+                    if (PeriodDateRules.sameCalendarDate(cursor.getLong(dateIndex), periodDate)) return true;
+                } while (cursor.moveToNext());
+            }
+        }
+        return false;
+    }
+
+    public boolean hasPeriodOverlap(String userEmail, long startDate, Long endDate, long excludedId) {
+        if (userEmail == null || userEmail.trim().isEmpty()) return false;
+        long requestedEnd = endDate == null ? startDate : endDate;
+        try (Cursor cursor = getPeriod(userEmail)) {
+            if (cursor == null || !cursor.moveToFirst()) return false;
+            int idIndex = cursor.getColumnIndex(KEY_ID);
+            int startIndex = cursor.getColumnIndex(KEY_PERIOD_DATE);
+            int endIndex = cursor.getColumnIndex(KEY_PERIOD_END_DATE);
+            do {
+                if (idIndex >= 0 && cursor.getLong(idIndex) == excludedId) continue;
+                if (startIndex < 0 || cursor.isNull(startIndex)) continue;
+                long existingStart = cursor.getLong(startIndex);
+                if (requestedEnd < existingStart) continue;
+                if (endIndex >= 0 && !cursor.isNull(endIndex)) {
+                    long existingEnd = cursor.getLong(endIndex);
+                    if (startDate <= existingEnd) return true;
+                } else if (startDate == existingStart) return true;
+            } while (cursor.moveToNext());
+        }
+        return false;
+    }
+
     public boolean deletePeriod(long id, String userEmail) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        int count = db.delete(TABLE_PERIODS, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail});
+        ContentValues values = new ContentValues(); values.put(KEY_IS_DELETED, 1); values.put(KEY_IS_SYNCED, 0);
+        int count = getWritableDatabase().update(TABLE_PERIODS, values, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail});
         return count > 0;
     }
 
     public Cursor getPeriod(String userEmail) {
         SQLiteDatabase db = this.getReadableDatabase();
-        String selection = KEY_USER_EMAIL + " = ?";
+        String selection = KEY_USER_EMAIL + " = ? AND " + KEY_IS_DELETED + " = 0";
         String[] selectionArgs = {userEmail};
 
         return db.query(TABLE_PERIODS, null, selection, selectionArgs, null, null, KEY_PERIOD_DATE + " DESC");
@@ -408,33 +546,110 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.query(TABLE_PERIODS, null, selection, selectionArgs, null, null, KEY_PERIOD_DATE + " DESC");
     }
 
+    public boolean saveOrUpdatePeriodFlow(String userEmail, String logDate, String flowLevel) {
+        if (userEmail == null || userEmail.trim().isEmpty() || !isValidIsoDate(logDate)
+                || !java.util.Arrays.asList("LIGHT", "MEDIUM", "HEAVY").contains(flowLevel)) return false;
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(KEY_FLOW_LEVEL, flowLevel);
+        values.put(KEY_IS_SYNCED, 0);
+        int updated = db.update(TABLE_PERIOD_FLOW_LOGS, values,
+                KEY_USER_EMAIL + " = ? AND " + KEY_FLOW_LOG_DATE + " = ? AND " + KEY_IS_DELETED + " = 0",
+                new String[]{userEmail, logDate});
+        if (updated > 0) return true;
+        values.put(KEY_USER_EMAIL, userEmail);
+        values.put(KEY_FLOW_LOG_DATE, logDate);
+        values.put(KEY_CLIENT_RECORD_ID, UUID.randomUUID().toString());
+        values.put(KEY_IS_DELETED, 0);
+        return db.insert(TABLE_PERIOD_FLOW_LOGS, null, values) != -1;
+    }
+
+    public Cursor getPeriodFlowLogs(String userEmail) {
+        return getReadableDatabase().query(TABLE_PERIOD_FLOW_LOGS, null,
+                KEY_USER_EMAIL + " = ? AND " + KEY_IS_DELETED + " = 0",
+                new String[]{userEmail}, null, null, KEY_FLOW_LOG_DATE + " DESC");
+    }
+
+    public Cursor getPeriodFlowLogsForDateRange(String userEmail, String startDate, String endDate) {
+        return getReadableDatabase().query(TABLE_PERIOD_FLOW_LOGS, null,
+                KEY_USER_EMAIL + " = ? AND " + KEY_IS_DELETED + " = 0 AND " + KEY_FLOW_LOG_DATE + " >= ? AND " + KEY_FLOW_LOG_DATE + " <= ?",
+                new String[]{userEmail, startDate, endDate}, null, null, KEY_FLOW_LOG_DATE + " ASC");
+    }
+
+    public Cursor getUnsyncedPeriodFlowLogs(String userEmail) {
+        return getReadableDatabase().query(TABLE_PERIOD_FLOW_LOGS, null,
+                KEY_USER_EMAIL + " = ? AND " + KEY_IS_SYNCED + " = 0",
+                new String[]{userEmail}, null, null, KEY_FLOW_LOG_DATE + " ASC");
+    }
+
+    public boolean deletePeriodFlowLog(long id, String userEmail) {
+        ContentValues values = new ContentValues();
+        values.put(KEY_IS_DELETED, 1);
+        values.put(KEY_IS_SYNCED, 0);
+        return getWritableDatabase().update(TABLE_PERIOD_FLOW_LOGS, values,
+                KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?",
+                new String[]{String.valueOf(id), userEmail}) > 0;
+    }
+
+    private boolean isValidIsoDate(String value) {
+        if (value == null || value.length() != 10) return false;
+        java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+        format.setLenient(false);
+        try { return format.parse(value) != null; } catch (java.text.ParseException e) { return false; }
+    }
+
     // Symptoms
     public boolean saveSymptom(String userEmail, String symptom, String createdAt) {
         return saveSymptom(userEmail, symptom, "MODERATE", createdAt, false);
     }
 
     public boolean saveSymptom(String userEmail, String symptom, String severity, String createdAt, boolean isSynced) {
+        if (userEmail == null || userEmail.trim().isEmpty() || symptom == null || symptom.trim().isEmpty()
+                || !isValidIsoDate(createdAt) || hasSymptomOnDate(userEmail, symptom, createdAt)) return false;
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_USER_EMAIL, userEmail);
         values.put(KEY_SYMPTOM, symptom);
         values.put(KEY_SEVERITY, severity != null ? severity : "MODERATE");
         values.put(KEY_CREATED_AT, createdAt);
+        values.put(KEY_CLIENT_RECORD_ID, UUID.randomUUID().toString());
         values.put(KEY_IS_SYNCED, isSynced ? 1 : 0);
 
         long result = db.insert(TABLE_SYMPTOMS, null, values);
         return result != -1;
     }
 
+    public boolean hasSymptomOnDate(String userEmail, String symptom, String createdAt) {
+        if (userEmail == null || symptom == null || createdAt == null) return false;
+        try (Cursor cursor = getReadableDatabase().query(TABLE_SYMPTOMS, new String[]{KEY_ID},
+                KEY_USER_EMAIL + " = ? AND LOWER(" + KEY_SYMPTOM + ") = LOWER(?) AND " + KEY_CREATED_AT + " = ? AND " + KEY_IS_DELETED + " = 0",
+                new String[]{userEmail, symptom.trim(), createdAt}, null, null, null, "1")) {
+            return cursor != null && cursor.moveToFirst();
+        }
+    }
+
     public boolean deleteSymptom(long id, String userEmail) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        int count = db.delete(TABLE_SYMPTOMS, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail});
+        ContentValues values = new ContentValues(); values.put(KEY_IS_DELETED, 1); values.put(KEY_IS_SYNCED, 0);
+        int count = getWritableDatabase().update(TABLE_SYMPTOMS, values, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail});
         return count > 0;
+    }
+
+    public boolean updateSymptom(long id, String userEmail, String symptom, String severity, String createdAt) {
+        if (id <= 0 || userEmail == null || userEmail.trim().isEmpty() || symptom == null || symptom.trim().isEmpty()
+                || !isValidIsoDate(createdAt)) return false;
+        ContentValues values = new ContentValues();
+        values.put(KEY_SYMPTOM, symptom.trim());
+        values.put(KEY_SEVERITY, severity == null ? "MODERATE" : severity);
+        values.put(KEY_CREATED_AT, createdAt);
+        values.put(KEY_IS_SYNCED, 0);
+        return getWritableDatabase().update(TABLE_SYMPTOMS, values,
+                KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ? AND " + KEY_IS_DELETED + " = 0",
+                new String[]{String.valueOf(id), userEmail}) > 0;
     }
 
     public Cursor getSymptoms(String userEmail) {
         SQLiteDatabase db = this.getReadableDatabase();
-        String selection = KEY_USER_EMAIL + " = ?";
+        String selection = KEY_USER_EMAIL + " = ? AND " + KEY_IS_DELETED + " = 0";
         String[] selectionArgs = {userEmail};
 
         return db.query(TABLE_SYMPTOMS, null, selection, selectionArgs, null, null, KEY_ID + " DESC");
@@ -459,6 +674,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(KEY_USER_EMAIL, userEmail);
         values.put(KEY_CONTACT_NAME, contactName);
         values.put(KEY_CONTACT_PHONE, contactPhone);
+        values.put(KEY_CLIENT_RECORD_ID, UUID.randomUUID().toString());
         values.put(KEY_IS_SYNCED, isSynced ? 1 : 0);
 
         long result = db.insert(TABLE_CONTACTS, null, values);
@@ -467,7 +683,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public Cursor getContacts(String userEmail) {
         SQLiteDatabase db = this.getReadableDatabase();
-        String selection = KEY_USER_EMAIL + " = ?";
+        String selection = KEY_USER_EMAIL + " = ? AND " + KEY_IS_DELETED + " = 0";
         String[] selectionArgs = {userEmail};
 
         return db.query(TABLE_CONTACTS, null, selection, selectionArgs, null, null, KEY_ID + " DESC");
@@ -494,36 +710,46 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public boolean deleteContact(long contactId, String userEmail) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        int count = db.delete(TABLE_CONTACTS,
-                KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?",
-                new String[]{String.valueOf(contactId), userEmail});
+        ContentValues values = new ContentValues(); values.put(KEY_IS_DELETED, 1); values.put(KEY_IS_SYNCED, 0);
+        int count = getWritableDatabase().update(TABLE_CONTACTS, values, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(contactId), userEmail});
         return count > 0;
     }
 
     // Moods
     public boolean saveMood(String userEmail, String moodType, int intensity, String loggedDate, boolean isSynced) {
+        return saveMoodWithId(userEmail, moodType, intensity, loggedDate, isSynced) > 0;
+    }
+
+    public long saveMoodWithId(String userEmail, String moodType, int intensity, String loggedDate, boolean isSynced) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_USER_EMAIL, userEmail);
         values.put(KEY_MOOD_TYPE, moodType);
         values.put(KEY_INTENSITY, intensity);
         values.put(KEY_LOGGED_DATE, loggedDate);
+        values.put(KEY_CLIENT_RECORD_ID, UUID.randomUUID().toString());
         values.put(KEY_IS_SYNCED, isSynced ? 1 : 0);
 
-        long result = db.insert(TABLE_MOODS, null, values);
-        return result != -1;
+        return db.insert(TABLE_MOODS, null, values);
+    }
+
+    public void markMoodSynced(String userEmail, long moodId) {
+        ContentValues values = new ContentValues();
+        values.put(KEY_IS_SYNCED, 1);
+        getWritableDatabase().update(TABLE_MOODS, values,
+                KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?",
+                new String[]{String.valueOf(moodId), userEmail});
     }
 
     public boolean deleteMood(long id, String userEmail) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        int count = db.delete(TABLE_MOODS, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail});
+        ContentValues values = new ContentValues(); values.put(KEY_IS_DELETED, 1); values.put(KEY_IS_SYNCED, 0);
+        int count = getWritableDatabase().update(TABLE_MOODS, values, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail});
         return count > 0;
     }
 
     public Cursor getMoods(String userEmail) {
         SQLiteDatabase db = this.getReadableDatabase();
-        String selection = KEY_USER_EMAIL + " = ?";
+        String selection = KEY_USER_EMAIL + " = ? AND " + KEY_IS_DELETED + " = 0";
         String[] selectionArgs = {userEmail};
 
         return db.query(TABLE_MOODS, null, selection, selectionArgs, null, null, KEY_ID + " DESC");
@@ -641,6 +867,63 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         markSymptomsSynced(userEmail);
         markContactsSynced(userEmail);
         markMoodsSynced(userEmail);
+    }
+
+    public void markClientRecordSynced(String table, String userEmail, String clientRecordId) {
+        if (!TABLE_PERIODS.equals(table) && !TABLE_PERIOD_FLOW_LOGS.equals(table) && !TABLE_MOODS.equals(table) && !TABLE_CONTACTS.equals(table) && !TABLE_SYMPTOMS.equals(table)) return;
+        ContentValues values = new ContentValues(); values.put(KEY_IS_SYNCED, 1);
+        getWritableDatabase().update(table, values, KEY_USER_EMAIL + " = ? AND " + KEY_CLIENT_RECORD_ID + " = ?", new String[]{userEmail, clientRecordId});
+    }
+
+    public void mergeRemotePeriod(String email, String key, long date, String flow, int pain) {
+        mergeRemotePeriod(email, key, date, null, flow, pain);
+    }
+    public void mergeRemotePeriod(String email, String key, long date, Long endDate, String flow, int pain) {
+        ContentValues v = new ContentValues(); v.put(KEY_USER_EMAIL,email); v.put(KEY_CLIENT_RECORD_ID,key); v.put(KEY_PERIOD_DATE,date); if (endDate != null) v.put(KEY_PERIOD_END_DATE,endDate); v.put(KEY_FLOW_LEVEL,flow); v.put(KEY_PAIN_SCALE,pain); v.put(KEY_IS_SYNCED,1); v.put(KEY_IS_DELETED,0);
+        SQLiteDatabase db = getWritableDatabase();
+        try (Cursor c = db.query(TABLE_PERIODS, new String[]{KEY_ID,KEY_IS_SYNCED,KEY_IS_DELETED}, KEY_USER_EMAIL+" = ? AND "+KEY_PERIOD_DATE+" = ?", new String[]{email,String.valueOf(date)}, null,null,null)) {
+            if (c.moveToFirst()) {
+                if (c.getInt(1) == 1 && c.getInt(2) == 0) db.update(TABLE_PERIODS,v,KEY_ID+" = ?",new String[]{String.valueOf(c.getLong(0))});
+                return;
+            }
+        }
+        mergeRemote(TABLE_PERIODS,email,key,v);
+    }
+    public void mergeRemotePeriodFlow(String email, String key, String date, String flow) {
+        ContentValues v = new ContentValues(); v.put(KEY_USER_EMAIL,email); v.put(KEY_CLIENT_RECORD_ID,key); v.put(KEY_FLOW_LOG_DATE,date); v.put(KEY_FLOW_LEVEL,flow); v.put(KEY_IS_SYNCED,1); v.put(KEY_IS_DELETED,0);
+        SQLiteDatabase db = getWritableDatabase();
+        try (Cursor c = db.query(TABLE_PERIOD_FLOW_LOGS, new String[]{KEY_ID,KEY_IS_SYNCED,KEY_IS_DELETED},
+                KEY_USER_EMAIL + " = ? AND " + KEY_FLOW_LOG_DATE + " = ? AND " + KEY_IS_DELETED + " = 0",
+                new String[]{email, date}, null, null, null)) {
+            if (c.moveToFirst()) {
+                if (c.getInt(2) == 0 && c.getInt(1) == 1) db.update(TABLE_PERIOD_FLOW_LOGS, v, KEY_ID + " = ?", new String[]{String.valueOf(c.getLong(0))});
+                return;
+            }
+        }
+        mergeRemote(TABLE_PERIOD_FLOW_LOGS,email,key,v);
+    }
+    public void mergeRemoteMood(String email, String key, String mood, int intensity, String date) {
+        ContentValues v = new ContentValues(); v.put(KEY_USER_EMAIL,email); v.put(KEY_CLIENT_RECORD_ID,key); v.put(KEY_MOOD_TYPE,mood); v.put(KEY_INTENSITY,intensity); v.put(KEY_LOGGED_DATE,date); v.put(KEY_IS_SYNCED,1); v.put(KEY_IS_DELETED,0);
+        mergeRemote(TABLE_MOODS,email,key,v);
+    }
+    public void mergeRemoteContact(String email, String key, String name, String phone) {
+        ContentValues v = new ContentValues(); v.put(KEY_USER_EMAIL,email); v.put(KEY_CLIENT_RECORD_ID,key); v.put(KEY_CONTACT_NAME,name); v.put(KEY_CONTACT_PHONE,phone); v.put(KEY_IS_SYNCED,1); v.put(KEY_IS_DELETED,0);
+        mergeRemote(TABLE_CONTACTS,email,key,v);
+    }
+    public void mergeRemoteSymptom(String email, String key, String name, String severity, String date) {
+        ContentValues v = new ContentValues(); v.put(KEY_USER_EMAIL,email); v.put(KEY_CLIENT_RECORD_ID,key); v.put(KEY_SYMPTOM,name); v.put(KEY_SEVERITY,severity); v.put(KEY_CREATED_AT,date); v.put(KEY_IS_SYNCED,1); v.put(KEY_IS_DELETED,0);
+        mergeRemote(TABLE_SYMPTOMS,email,key,v);
+    }
+    private boolean mergeRemote(String table, String email, String key, ContentValues values) {
+        if (key == null || key.isEmpty()) return false;
+        SQLiteDatabase db = getWritableDatabase();
+        try (Cursor c = db.query(table, new String[]{KEY_ID,KEY_IS_SYNCED,KEY_IS_DELETED}, KEY_USER_EMAIL+" = ? AND "+KEY_CLIENT_RECORD_ID+" = ?", new String[]{email,key}, null,null,null)) {
+            if (c.moveToFirst()) {
+                if (c.getInt(2) == 1 || c.getInt(1) == 0) return true;
+                db.update(table, values, KEY_ID+" = ?", new String[]{String.valueOf(c.getLong(0))});
+            } else db.insert(table,null,values);
+        }
+        return true;
     }
 
     private void updateSyncedFlag(String tableName, String userEmail) {

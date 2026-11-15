@@ -20,6 +20,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.mahila.api.TokenManager;
+import com.example.mahila.utils.SQLiteToMySQLMigrator;
+import com.example.mahila.utils.RemoteHistorySync;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -232,6 +234,7 @@ public class EmergencyContactsActivity extends BaseActivity {
             if (phoneInput != null) phoneInput.setText("");
             showContacts();
         }
+        if (success) syncContacts();
     }
 
     private void showContacts() {
@@ -310,7 +313,15 @@ public class EmergencyContactsActivity extends BaseActivity {
         }
 
         showContacts();
+        syncContacts();
         Toast.makeText(this, getString(R.string.contact_deleted), Toast.LENGTH_SHORT).show();
+    }
+
+    private void syncContacts() {
+        SQLiteToMySQLMigrator.checkAndMigrate(this, new SQLiteToMySQLMigrator.MigrationCallback() {
+            @Override public void onSuccess() { RemoteHistorySync.retrieve(EmergencyContactsActivity.this, () -> runOnUiThread(EmergencyContactsActivity.this::showContacts)); }
+            @Override public void onFailure(String error) { }
+        });
     }
 
     private String textOf(TextInputEditText input) {

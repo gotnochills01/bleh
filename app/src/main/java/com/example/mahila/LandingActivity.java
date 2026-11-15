@@ -29,6 +29,17 @@ public class LandingActivity extends BaseActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_landing);
 
+        View brandMark = findViewById(R.id.img_landing_logo);
+        if (brandMark != null) {
+            brandMark.setAlpha(0f);
+            brandMark.setScaleX(0.94f);
+            brandMark.setScaleY(0.94f);
+            brandMark.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                    .setDuration(420L)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .start();
+        }
+
         View root = findViewById(R.id.landing_root);
         if (root != null) {
             ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {

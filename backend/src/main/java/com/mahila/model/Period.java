@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "periods")
+@Table(name = "periods", uniqueConstraints = @UniqueConstraint(name = "uq_period_user_client_record", columnNames = {"user_id", "client_record_id"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -36,6 +36,13 @@ public class Period {
 
     @Column(columnDefinition = "TEXT")
     private String notes;
+
+    @Column(name = "client_record_id", length = 36)
+    private String clientRecordId;
+
+    @Builder.Default
+    @Column(name = "is_deleted", nullable = false)
+    private Boolean isDeleted = false;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

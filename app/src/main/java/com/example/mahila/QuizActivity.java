@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 public class QuizActivity extends AppCompatActivity {
 
@@ -193,7 +195,7 @@ public class QuizActivity extends AppCompatActivity {
         QuizQuestionDTO q = questions.get(currentIndex);
         if (selectedIdx == q.getCorrectOptionIndex()) {
             score++;
-            Toast.makeText(this, "Correct! 🎉", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Correct!", Toast.LENGTH_SHORT).show();
         } else {
             Toast.makeText(this, "Incorrect. Correct answer: " + q.getOptions().get(q.getCorrectOptionIndex()), Toast.LENGTH_SHORT).show();
         }
@@ -203,8 +205,9 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void showScoreSummary() {
+        submitQuizScore();
         new AlertDialog.Builder(this)
-                .setTitle("Quiz Completed! 🎉")
+                .setTitle("Quiz Completed")
                 .setMessage("Your Score: " + score + " / " + questions.size() + "\n\nDisclaimer: This quiz is for educational purposes based on WHO/ACOG guidelines and does not constitute a medical diagnosis.")
                 .setPositiveButton("Retry Quiz", (dialog, which) -> {
                     fallbackQuestions();
@@ -212,5 +215,24 @@ public class QuizActivity extends AppCompatActivity {
                 .setNegativeButton("Close", (dialog, which) -> finish())
                 .setCancelable(false)
                 .show();
+    }
+
+    private void submitQuizScore() {
+        try {
+            String category = URLEncoder.encode("Menstrual Basics", StandardCharsets.UTF_8.name());
+            String difficulty = URLEncoder.encode("BEGINNER", StandardCharsets.UTF_8.name());
+            String endpoint = ApiService.QUIZZES + "/submit?category=" + category
+                    + "&difficulty=" + difficulty + "&score=" + score + "&total=" + questions.size();
+            ApiClient.postRequest(this, endpoint, new JSONObject(), new ApiClient.ApiCallback<String>() {
+                @Override public void onSuccess(String ignored) {
+                    Toast.makeText(QuizActivity.this, "Quiz score saved to your account.", Toast.LENGTH_SHORT).show();
+                }
+                @Override public void onError(String ignored) {
+                    Toast.makeText(QuizActivity.this, "Quiz completed. Score history could not sync while offline.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        } catch (Exception ignored) {
+            Toast.makeText(this, "Quiz completed. Score history could not sync.", Toast.LENGTH_SHORT).show();
+        }
     }
 }

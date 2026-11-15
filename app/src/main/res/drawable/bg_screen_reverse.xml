@@ -1,0 +1,9 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#FBF5E9" android:centerColor="#FBF7F0" android:endColor="#F7EFEB" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_botanical_press_flower" android:width="92dp" android:height="106dp" android:gravity="top|start" android:left="2dp" android:top="32dp" />
+    <item android:drawable="@drawable/ic_botanical_sprig" android:width="84dp" android:height="102dp" android:gravity="bottom|end" android:right="2dp" android:bottom="18dp" />
+</layer-list>

@@ -23,7 +23,7 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         HealthProfile profile = healthProfileRepository.findByUserId(user.getId())
-                .orElseGet(() -> HealthProfile.builder().user(user).age(25).build());
+                .orElseGet(() -> HealthProfile.builder().user(user).age(0).build());
 
         return mapToDTO(user, profile);
     }
@@ -39,7 +39,7 @@ public class UserService {
         }
 
         HealthProfile profile = healthProfileRepository.findByUserId(user.getId())
-                .orElseGet(() -> HealthProfile.builder().user(user).build());
+                .orElseGet(() -> HealthProfile.builder().user(user).age(0).build());
 
         if (dto.getAge() != null) profile.setAge(dto.getAge());
         if (dto.getDateOfBirth() != null) profile.setDateOfBirth(dto.getDateOfBirth());
@@ -48,6 +48,7 @@ public class UserService {
         if (dto.getBloodGroup() != null) profile.setBloodGroup(dto.getBloodGroup());
         if (dto.getCity() != null) profile.setCity(dto.getCity());
         if (dto.getEmergencyMedicalNotes() != null) profile.setEmergencyMedicalNotes(dto.getEmergencyMedicalNotes());
+        if (dto.getDiagnosedConditions() != null) profile.setDiagnosedConditions(dto.getDiagnosedConditions());
         if (dto.getAverageCycleLength() != null) profile.setAverageCycleLength(dto.getAverageCycleLength());
         if (dto.getAveragePeriodLength() != null) profile.setAveragePeriodLength(dto.getAveragePeriodLength());
         if (dto.getPreferredLanguage() != null) profile.setPreferredLanguage(dto.getPreferredLanguage());
@@ -69,6 +70,7 @@ public class UserService {
                 .bloodGroup(profile.getBloodGroup())
                 .city(profile.getCity())
                 .emergencyMedicalNotes(profile.getEmergencyMedicalNotes())
+                .diagnosedConditions(profile.getDiagnosedConditions())
                 .averageCycleLength(profile.getAverageCycleLength())
                 .averagePeriodLength(profile.getAveragePeriodLength())
                 .preferredLanguage(profile.getPreferredLanguage())

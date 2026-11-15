@@ -27,6 +27,7 @@ public class SignupActivity extends BaseActivity {
     private AppPreferences appPreferences;
     private DatabaseHelper dbHelper;
     private TokenManager tokenManager;
+    private boolean signupInProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,16 +66,19 @@ public class SignupActivity extends BaseActivity {
     }
 
     private void setLoadingState(boolean isLoading) {
+        signupInProgress = isLoading;
         btnSignup.setEnabled(!isLoading);
         if (txtLoginPrompt != null) txtLoginPrompt.setEnabled(!isLoading);
         btnSignup.setText(isLoading ? getString(R.string.loading_signup) : getString(R.string.sign_up));
     }
 
     private void signupUser() {
+        if (signupInProgress) return;
+
         String name = etName.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
-        String password = etPassword.getText().toString().trim();
-        String confirmPassword = etConfirmPassword.getText().toString().trim();
+        String password = etPassword.getText().toString();
+        String confirmPassword = etConfirmPassword.getText().toString();
 
         if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, getString(R.string.please_fill_all_fields), Toast.LENGTH_SHORT).show();
@@ -106,7 +110,13 @@ public class SignupActivity extends BaseActivity {
                     try {
                         JSONObject obj = new JSONObject(result);
                         String token = obj.optString("token", "");
-                        Long userId = obj.optLong("userId", 1L);
+                        long userIdValue = obj.optLong("userId", -1L);
+                        if (token.isEmpty() || userIdValue <= 0) {
+                            Toast.makeText(SignupActivity.this,
+                                    getString(R.string.could_not_parse_registration), Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        Long userId = userIdValue;
 
                         dbHelper.insertUser(name, email, "");
                         tokenManager.saveSession(token, userId, email, name, "en");

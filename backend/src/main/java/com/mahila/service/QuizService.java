@@ -1,6 +1,7 @@
 package com.mahila.service;
 
 import com.mahila.dto.QuizQuestionDTO;
+import com.mahila.dto.QuizProgressDTO;
 import com.mahila.model.User;
 import com.mahila.model.UserQuizProgress;
 import com.mahila.repository.UserQuizProgressRepository;
@@ -68,5 +69,20 @@ public class QuizService {
                 .build();
 
         quizProgressRepository.save(progress);
+    }
+
+    public List<QuizProgressDTO> getQuizProgress(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return quizProgressRepository.findByUserIdOrderByCompletedAtDesc(user.getId()).stream()
+                .map(item -> QuizProgressDTO.builder()
+                        .id(item.getId())
+                        .category(item.getCategory())
+                        .difficulty(item.getDifficulty())
+                        .score(item.getScore())
+                        .totalQuestions(item.getTotalQuestions())
+                        .completedAt(item.getCompletedAt())
+                        .build())
+                .toList();
     }
 }

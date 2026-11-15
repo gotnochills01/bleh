@@ -15,4 +15,5 @@ public class PeriodDTO {
     private String flowLevel; // LIGHT, MEDIUM, HEAVY, SPOTTING
     private Integer painScale; // 0-10
     private String notes;
+    private String clientRecordId;
 }

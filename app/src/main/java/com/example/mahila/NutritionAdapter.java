@@ -41,7 +41,7 @@ public class NutritionAdapter extends RecyclerView.Adapter<NutritionAdapter.Nutr
         holder.tvMealCategory.setText(dto.getMealCategory());
         holder.tvKeyNutrients.setText("Key Nutrients: " + dto.getKeyNutrients());
         holder.tvHealthBenefits.setText(dto.getHealthBenefits());
-        holder.tvEvidenceLevel.setText("Evidence: " + dto.getEvidenceLevel());
+        holder.tvEvidenceLevel.setText("General nutrition information; use the linked source for details.");
 
         if (dto.getSafetyWarnings() != null && !dto.getSafetyWarnings().trim().isEmpty()) {
             holder.tvSafetyWarning.setText("Precaution: " + dto.getSafetyWarnings());
@@ -51,6 +51,7 @@ public class NutritionAdapter extends RecyclerView.Adapter<NutritionAdapter.Nutr
         }
 
         if (dto.getEvidenceUrl() != null && dto.getEvidenceUrl().startsWith("http")) {
+            holder.btnEvidenceLink.setText("View source");
             holder.btnEvidenceLink.setVisibility(View.VISIBLE);
             holder.btnEvidenceLink.setOnClickListener(v -> {
                 Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(dto.getEvidenceUrl()));

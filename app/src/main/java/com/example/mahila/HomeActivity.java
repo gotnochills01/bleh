@@ -40,7 +40,12 @@ public class HomeActivity extends BaseActivity {
         MaterialToolbar toolbar = findViewById(R.id.home_toolbar);
         toolbar.setTitle(R.string.app_name);
 
-        bindCard(R.id.card_period_tracker, PeriodTrackerActivity.class);
+        MaterialCardView periodCard = findViewById(R.id.card_period_tracker);
+        if (periodCard != null) periodCard.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, MainActivity.class);
+            intent.putExtra("OPEN_TAB", "TRACKER");
+            startActivity(intent);
+        });
         bindCard(R.id.card_symptom_logger, SymptomLoggerActivity.class);
         bindCard(R.id.card_medical_assistance, MedicalAssistanceActivity.class);
         bindCard(R.id.card_emergency_contacts, EmergencyContactsActivity.class);

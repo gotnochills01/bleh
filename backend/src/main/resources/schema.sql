@@ -21,8 +21,9 @@ CREATE TABLE IF NOT EXISTS health_profile (
     blood_group VARCHAR(5),
     city VARCHAR(100),
     emergency_medical_notes TEXT,
-    average_cycle_length INT DEFAULT 28,
-    average_period_length INT DEFAULT 5,
+    diagnosed_conditions TEXT,
+    average_cycle_length INT,
+    average_period_length INT,
     preferred_language VARCHAR(10) DEFAULT 'en',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -37,9 +38,24 @@ CREATE TABLE IF NOT EXISTS periods (
     flow_level VARCHAR(20) DEFAULT 'MEDIUM',
     pain_scale INT CHECK (pain_scale BETWEEN 0 AND 10),
     notes TEXT,
+    client_record_id VARCHAR(36),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_periods_user_date (user_id, start_date)
+    INDEX idx_periods_user_date (user_id, start_date),
+    UNIQUE KEY uq_period_user_client_record (user_id, client_record_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS period_flow_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    log_date DATE NOT NULL,
+    flow_level VARCHAR(20) NOT NULL,
+    client_record_id VARCHAR(36) NOT NULL,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_period_flow_user_date (user_id, log_date),
+    UNIQUE KEY uq_period_flow_user_client_record (user_id, client_record_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS symptoms (
@@ -47,10 +63,13 @@ CREATE TABLE IF NOT EXISTS symptoms (
     user_id BIGINT NOT NULL,
     symptom_name VARCHAR(100) NOT NULL,
     severity VARCHAR(20) DEFAULT 'MODERATE',
+    client_record_id VARCHAR(36),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     logged_date DATE NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_symptoms_user_date (user_id, logged_date)
+    INDEX idx_symptoms_user_date (user_id, logged_date),
+    UNIQUE KEY uq_symptom_user_client_record (user_id, client_record_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS moods (
@@ -60,9 +79,12 @@ CREATE TABLE IF NOT EXISTS moods (
     intensity INT DEFAULT 3 CHECK (intensity BETWEEN 1 AND 5),
     logged_date DATE NOT NULL,
     notes VARCHAR(255),
+    client_record_id VARCHAR(36),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_moods_user_date (user_id, logged_date)
+    INDEX idx_moods_user_date (user_id, logged_date),
+    UNIQUE KEY uq_mood_user_client_record (user_id, client_record_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS contacts (
@@ -72,9 +94,12 @@ CREATE TABLE IF NOT EXISTS contacts (
     phone_number VARCHAR(20) NOT NULL,
     category VARCHAR(30) NOT NULL DEFAULT 'OTHER',
     is_favorite BOOLEAN DEFAULT FALSE,
+    client_record_id VARCHAR(36),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_contacts_user (user_id)
+    INDEX idx_contacts_user (user_id),
+    UNIQUE KEY uq_contact_user_client_record (user_id, client_record_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS appointments (

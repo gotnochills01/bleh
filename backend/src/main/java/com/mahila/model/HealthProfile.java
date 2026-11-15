@@ -44,13 +44,14 @@ public class HealthProfile {
     @Column(name = "emergency_medical_notes", columnDefinition = "TEXT")
     private String emergencyMedicalNotes;
 
-    @Builder.Default
-    @Column(name = "average_cycle_length")
-    private Integer averageCycleLength = 28;
+    @Column(name = "diagnosed_conditions", columnDefinition = "TEXT")
+    private String diagnosedConditions;
 
-    @Builder.Default
+    @Column(name = "average_cycle_length")
+    private Integer averageCycleLength;
+
     @Column(name = "average_period_length")
-    private Integer averagePeriodLength = 5;
+    private Integer averagePeriodLength;
 
     @Builder.Default
     @Column(name = "preferred_language", length = 10)

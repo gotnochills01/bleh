@@ -3,24 +3,24 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="@drawable/bg_screen_reverse"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp"
+        android:padding="16dp"
         android:paddingBottom="56dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Awareness Hub &amp; Education"
-            android:textSize="26sp"
+            android:text="Awareness Hub"
+            android:textSize="21sp"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             android:fontFamily="@font/nunito" />
 
         <!-- Quiz Card -->
@@ -30,22 +30,22 @@
             app:cardCornerRadius="20dp"
             app:cardElevation="1dp"
             app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp"
-            app:cardBackgroundColor="?attr/colorSecondaryContainer"
-            android:layout_marginBottom="20dp">
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/colorTertiaryContainer"
+            android:layout_marginBottom="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="💡 Interactive Health Quiz"
+                    android:text="Interactive Health Quiz"
                     android:textSize="18sp"
-                    android:textColor="?attr/colorOnSecondaryContainer"
+                    android:textColor="?attr/colorOnTertiaryContainer"
                     android:textStyle="bold"
                     android:fontFamily="@font/nunito" />
 
@@ -54,18 +54,18 @@
                     android:layout_height="wrap_content"
                     android:text="Test your knowledge on menstrual wellness, nutrition, and cycle phases."
                     android:textSize="14sp"
-                    android:textColor="?attr/colorOnSecondaryContainer"
+                    android:textColor="?attr/colorOnTertiaryContainer"
                     android:layout_marginTop="6dp"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="12dp"
                     android:fontFamily="@font/nunito" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_start_quiz"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="52dp"
                     android:text="Start Knowledge Quiz"
                     android:textSize="16sp"
-                    app:cornerRadius="14dp"
+                    app:cornerRadius="28dp"
                     android:fontFamily="@font/nunito" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -85,7 +85,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:scrollbars="none"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="12dp">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/cg_awareness_filters"
@@ -100,7 +100,7 @@
                     android:layout_height="wrap_content"
                     android:text="All Topics"
                     android:checked="true"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Mahila.Chip.Filter"
                     android:fontFamily="@font/nunito" />
 
                 <com.google.android.material.chip.Chip
@@ -108,7 +108,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Cycle Basics"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Mahila.Chip.Filter"
                     android:fontFamily="@font/nunito" />
 
                 <com.google.android.material.chip.Chip
@@ -116,7 +116,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="PCOS / Endometriosis"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Mahila.Chip.Filter"
                     android:fontFamily="@font/nunito" />
 
                 <com.google.android.material.chip.Chip
@@ -124,7 +124,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Hygiene &amp; Safety"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Mahila.Chip.Filter"
                     android:fontFamily="@font/nunito" />
 
                 <com.google.android.material.chip.Chip
@@ -132,7 +132,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Myths vs Facts"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Mahila.Chip.Filter"
                     android:fontFamily="@font/nunito" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>

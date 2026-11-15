@@ -31,7 +31,7 @@
     <string name="title_health_insights">स्वास्थ्य अंतर्दृष्टि</string>
     <string name="title_reminders">आगामी रिमाइंडर्स</string>
     <string name="title_ai_suggestions">एआई स्वास्थ्य सुझाव</string>
-    <string name="ai_disclaimer">एआई सहायक केवल शैक्षणिक जानकारी प्रदान करता है। डॉक्टर से परामर्श लें।</string>
+    <string name="ai_disclaimer">एआई सहायक सामान्य शैक्षणिक जानकारी देता है, निदान नहीं। जवाब के लिए आपके संदेश Google Gemini को भेजे जाते हैं; पहचान बताने वाली जानकारी साझा न करें। चिकित्सा देखभाल के लिए डॉक्टर से सलाह लें।</string>
     <string name="language_english">English</string>
     <string name="language_kannada">ಕನ್ನಡ</string>
     <string name="language_hindi">हिन्दी</string>

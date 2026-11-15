@@ -36,7 +36,6 @@ public class RemindersActivity extends AppCompatActivity {
     private static final int REQ_NOTIF_PERMISSION = 101;
 
     private MaterialSwitch switchPeriodReminders;
-    private MaterialSwitch switchOvulationReminders;
     private TextInputEditText etMedName;
     private LinearLayout containerMedsReminders;
     private TextView tvEmptyReminders;
@@ -73,10 +72,10 @@ public class RemindersActivity extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
 
         switchPeriodReminders = findViewById(R.id.switch_period_reminders);
-        switchOvulationReminders = findViewById(R.id.switch_ovulation_reminders);
         etMedName = findViewById(R.id.et_med_name);
         containerMedsReminders = findViewById(R.id.container_meds_reminders);
         tvEmptyReminders = findViewById(R.id.tv_empty_reminders);
+        ReminderScheduler.scheduleOvulationReminder(this, tokenManager.getUserEmail()); // cancels any previously scheduled calendar estimate
 
         MaterialButton btnAddMed = findViewById(R.id.btn_add_med_reminder);
         if (btnAddMed != null) {
@@ -99,26 +98,6 @@ public class RemindersActivity extends AppCompatActivity {
                     int notifId = (email != null ? email.hashCode() & 0x7FFFFFFF : 100) % 10000 + 100;
                     ReminderScheduler.cancelNotification(RemindersActivity.this, notifId);
                     Toast.makeText(RemindersActivity.this, "Period reminder canceled", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        if (switchOvulationReminders != null) {
-            switchOvulationReminders.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                checkNotificationPermission();
-                String email = tokenManager.getUserEmail();
-                if (isChecked) {
-                    boolean scheduled = ReminderScheduler.scheduleOvulationReminder(RemindersActivity.this, email);
-                    if (scheduled) {
-                        Toast.makeText(RemindersActivity.this, "Ovulation window reminder scheduled", Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(RemindersActivity.this, "Insufficient cycle data for ovulation estimates.", Toast.LENGTH_LONG).show();
-                        switchOvulationReminders.setChecked(false);
-                    }
-                } else {
-                    int notifId = (email != null ? email.hashCode() & 0x7FFFFFFF : 100) % 10000 + 200;
-                    ReminderScheduler.cancelNotification(RemindersActivity.this, notifId);
-                    Toast.makeText(RemindersActivity.this, "Ovulation reminder canceled", Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -221,7 +200,7 @@ public class RemindersActivity extends AppCompatActivity {
                     itemLayout.setOrientation(LinearLayout.VERTICAL);
 
                     TextView tvTitle = new TextView(this);
-                    tvTitle.setText("⏰  " + title);
+                    tvTitle.setText(title);
                     tvTitle.setTextSize(15f);
                     tvTitle.setTextColor(0xFF3B1F2B);
 

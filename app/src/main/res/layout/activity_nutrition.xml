@@ -3,18 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_ivory"
+    android:background="@drawable/bg_screen_reverse"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/deep_plum"
+        android:background="?attr/colorPrimary"
         app:navigationIcon="?attr/homeAsUpIndicator"
-        app:navigationIconTint="@color/white"
+        app:navigationIconTint="?attr/colorOnPrimary"
         app:title="Personalized Nutrition"
-        app:titleTextColor="@color/white" />
+        app:titleTextColor="?attr/colorOnPrimary" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -33,11 +33,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="@color/warm_sand"
-                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/muted_rose"
-                app:strokeWidth="1dp">
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -50,7 +50,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/nunito"
                         android:text="Medical &amp; Clinical Standard Disclaimer"
-                        android:textColor="@color/deep_plum"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -59,8 +59,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:fontFamily="@font/nunito"
-                        android:text="These dietary recommendations are grounded in WHO guidelines and clinical peer-reviewed research. Balanced nutrition supports health across cycle phases, but food does not cure medical conditions, treat severe anemia, or replace clinical care. Consult your healthcare provider for medical concerns."
-                        android:textColor="@color/text_body"
+                        android:text="These are general food and nutrition suggestions, not treatments. Food does not cure medical conditions or replace clinical care. Check ingredient labels and avoid foods that conflict with your allergies or medical advice."
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -71,7 +71,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/nunito"
                 android:text="Menstrual Cycle Phase"
-                android:textColor="@color/deep_plum"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -86,39 +86,49 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:singleLine="true"
-                    app:singleSelection="true">
+                    app:singleSelection="true"
+                    app:chipSpacingHorizontal="2dp"
+                    app:chipSpacingVertical="0dp">
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_menstrual"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Menstrual Phase" />
+                        android:text="Menstrual Phase"
+                        app:chipBackgroundColor="@color/phase_menstrual_segment"
+                        app:chipStrokeColor="@color/phase_menstrual_stroke" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_follicular"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Follicular Phase" />
+                        android:text="Follicular Phase"
+                        app:chipBackgroundColor="@color/phase_follicular_segment"
+                        app:chipStrokeColor="@color/phase_follicular_stroke" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_ovulatory"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ovulatory Phase" />
+                        android:text="Ovulatory Phase"
+                        app:chipBackgroundColor="@color/phase_ovulatory_segment"
+                        app:chipStrokeColor="@color/phase_ovulatory_stroke" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_luteal"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Luteal Phase" />
+                        android:text="Luteal Phase"
+                        app:chipBackgroundColor="@color/phase_luteal_segment"
+                        app:chipStrokeColor="@color/phase_luteal_stroke" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_all_phases"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
@@ -133,7 +143,7 @@
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/nunito"
                 android:text="Dietary Preference"
-                android:textColor="@color/deep_plum"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -152,7 +162,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_diet_all"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
@@ -160,21 +170,21 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_veg"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Vegetarian" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_vegan"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Vegan" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_nonveg"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Non-Vegetarian" />
@@ -188,7 +198,7 @@
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/nunito"
                 android:text="Budget Tier"
-                android:textColor="@color/deep_plum"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -207,7 +217,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_budget_all"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
@@ -215,14 +225,14 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_budget_low"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Budget Friendly" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_budget_med"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.Mahila.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Moderate" />
@@ -237,16 +247,40 @@
                 android:layout_marginBottom="8dp"
                 android:fontFamily="@font/nunito"
                 android:text="Recommended Foods &amp; Nutrients"
-                android:textColor="@color/deep_plum"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
             <!-- Recommendations RecyclerView -->
+            <TextView
+                android:id="@+id/tv_nutrition_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_retry_nutrition"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Retry"
+                android:visibility="gone" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_nutrition"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_reset_nutrition_filters"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="Show all recommendations"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tv_empty_nutrition"
@@ -256,7 +290,7 @@
                 android:fontFamily="@font/nunito"
                 android:gravity="center"
                 android:text="No recommendations found matching your active filters."
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="14sp"
                 android:visibility="gone" />
 

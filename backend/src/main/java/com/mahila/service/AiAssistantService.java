@@ -2,43 +2,77 @@ package com.mahila.service;
 
 import com.mahila.dto.AiChatRequest;
 import com.mahila.dto.AiChatResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import java.util.Locale;
-import java.util.Optional;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.mahila.model.Period;
+import com.mahila.model.Symptom;
+import com.mahila.model.User;
+import com.mahila.repository.PeriodRepository;
+import com.mahila.repository.SymptomRepository;
+import com.mahila.repository.UserRepository;
+import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 
 @Service
 public class AiAssistantService {
 
-    private static final String DISCLAIMER = "Disclaimer: The AI Assistant provides general educational information only. It does not provide medical diagnoses or replace professional healthcare consultations. Please speak to a doctor for personal medical advice.";
+    private static final String DISCLAIMER = "Mahila provides general women's health information only and does not provide or confirm a medical diagnosis. Your message is sent to Google Gemini to generate this response; avoid sharing identifying details. Consult a qualified healthcare professional for personal advice.";
 
     private final GeminiAiService geminiAiService;
+    private final UserRepository userRepository;
+    private final PeriodRepository periodRepository;
+    private final SymptomRepository symptomRepository;
 
+    @Autowired
+    public AiAssistantService(GeminiAiService geminiAiService, UserRepository userRepository,
+                              PeriodRepository periodRepository, SymptomRepository symptomRepository) {
+        this.geminiAiService = geminiAiService;
+        this.userRepository = userRepository;
+        this.periodRepository = periodRepository;
+        this.symptomRepository = symptomRepository;
+    }
+
+    /** Retained for tests and internal use without user record context. */
     public AiAssistantService(GeminiAiService geminiAiService) {
         this.geminiAiService = geminiAiService;
+        this.userRepository = null;
+        this.periodRepository = null;
+        this.symptomRepository = null;
     }
 
     public AiChatResponse generateResponse(AiChatRequest request) {
-        String prompt = request != null && request.getPrompt() != null ? request.getPrompt().trim() : "";
+        return generateResponse(null, request);
+    }
+
+    public AiChatResponse generateResponse(String authenticatedEmail, AiChatRequest request) {
+        if (request == null || request.getPrompt() == null || request.getPrompt().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a question.");
+        }
+        String prompt = request.getPrompt().trim();
         String category = request != null && request.getCategory() != null && !request.getCategory().isBlank()
                 ? request.getCategory() : "GENERAL";
         String language = request != null && request.getLanguage() != null && !request.getLanguage().isBlank()
                 ? request.getLanguage() : "en";
 
-        if (prompt.isEmpty()) {
-            return buildResponse("Please enter a question before using the Mahila AI assistant.", "General Wellness");
-        }
+        String geminiResponse = authenticatedEmail == null
+                ? geminiAiService.generateAnswer(prompt, language, category, request.getHistory())
+                : geminiAiService.generateAnswer(prompt, language, category, request.getHistory(), buildHealthContext(authenticatedEmail));
+        return buildResponse(geminiResponse, category);
+    }
 
-        Optional<String> geminiResponse = geminiAiService.generateAnswer(prompt, language, category);
-        if (geminiResponse.isPresent()) {
-            return buildResponse(geminiResponse.get(), category);
+    private String buildHealthContext(String email) {
+        if (userRepository == null || periodRepository == null || symptomRepository == null) {
+            return "No saved user records were supplied for this request.";
         }
-
-        return buildResponse(
-                "Gemini AI is currently unavailable, so this is a local general wellness fallback and not a Gemini-generated answer. " +
-                        getKeywordFallback(prompt),
-                "General Wellness"
-        );
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        List<Period> periods = periodRepository.findTop72ByUserIdOrderByStartDateDesc(user.getId());
+        List<Symptom> symptoms = symptomRepository.findTop100ByUserIdOrderByLoggedDateDesc(user.getId());
+        return HealthContextBuilder.build(periods == null ? Collections.emptyList() : periods,
+                symptoms == null ? Collections.emptyList() : symptoms, LocalDate.now());
     }
 
     private AiChatResponse buildResponse(String response, String category) {
@@ -49,17 +83,4 @@ public class AiAssistantService {
                 .build();
     }
 
-    private String getKeywordFallback(String prompt) {
-        String lower = prompt.toLowerCase(Locale.US);
-        if (lower.contains("pcos") || lower.contains("ovary")) {
-            return "Polycystic Ovary Syndrome (PCOS) is a common hormonal condition. Moderate exercise, a balanced low-GI diet, stress management, and regular cycle tracking can support symptom management. Please consult a doctor for personal medical advice.";
-        } else if (lower.contains("cramp") || lower.contains("pain")) {
-            return "Menstrual cramps may be eased with a warm compress, hydration, and gentle movement. If pain is severe or persistent, talk with a healthcare professional.";
-        } else if (lower.contains("food") || lower.contains("diet") || lower.contains("nutrition")) {
-            return "Iron-rich foods such as lentils and spinachpaired with vitamin C sources can support well-being during your cycle. A balanced diet and hydration matter most, and individual needs vary.";
-        } else if (lower.contains("ovulation") || lower.contains("fertile")) {
-            return "Ovulation usually happens about 14 days before the next expected period. Signs can include cervical mucus changes and a slight temperature rise, but your cycle varies.";
-        }
-        return "Maintaining balanced nutrition, hydration, sleep, and regular cycle tracking can support overall reproductive wellness.";
-    }
 }

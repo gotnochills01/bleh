@@ -13,4 +13,5 @@ public class SymptomDTO {
     private String symptomName;
     private String severity;
     private LocalDate loggedDate;
+    private String clientRecordId;
 }

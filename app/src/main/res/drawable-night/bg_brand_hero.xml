@@ -1,0 +1,11 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#65374A" android:centerColor="#754158" android:endColor="#844A61" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_botanical_sprig" android:width="86dp" android:height="108dp" android:gravity="top|end" android:right="12dp" android:top="4dp" />
+    <item android:drawable="@drawable/ic_botanical_press_flower" android:width="74dp" android:height="92dp" android:gravity="bottom|start" android:left="10dp" android:bottom="0dp" />
+    <item android:drawable="@drawable/ic_scrapbook_daisy" android:width="36dp" android:height="36dp" android:gravity="top|end" android:right="16dp" android:top="16dp" />
+</layer-list>

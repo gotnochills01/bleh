@@ -2,128 +2,74 @@ package com.example.mahila;
 
 import com.example.mahila.utils.AnalyticsEngine;
 import org.junit.Test;
-
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
-
+import java.util.Collections;
 import static org.junit.Assert.*;
 
 public class AnalyticsEngineTest {
+    private static final long DAY = 24L * 60 * 60 * 1000;
 
-    @Test
-    public void testEmptyDataProcessing() {
+    @Test public void emptyHistoryHasNoInventedAverages() {
         AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(null, null, null, null);
-        assertEquals(0, result.totalCycles);
-        assertEquals(28.0, result.averageCycleLength, 0.01);
-        assertEquals("INSUFFICIENT", result.completenessStatus);
-        assertFalse(result.isIrregular);
-        assertTrue(result.symptomFrequencies.isEmpty());
+        assertEquals(0, result.totalCycles); assertEquals(0, result.averageCycleLength, 0.001);
+        assertEquals(0, result.averagePeriodDuration, 0.001); assertEquals("INSUFFICIENT", result.completenessStatus);
+        assertTrue(result.completenessExplanation.contains("end dates are not stored"));
     }
-
-    @Test
-    public void testSingleCycleDataProcessing() {
-        List<Long> periods = Arrays.asList(System.currentTimeMillis() - (10L * 24 * 60 * 60 * 1000));
-        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(periods, null, null, null);
-
-        assertEquals(1, result.totalCycles);
-        assertEquals("MODERATE", result.completenessStatus);
-        assertFalse(result.isIrregular);
-    }
-
-    @Test
-    public void testRegularCycleProcessing() {
+    @Test public void oneIntervalIsDescriptiveButNotEnoughToAssessVariation() {
         long now = System.currentTimeMillis();
-        long p1 = now;
-        long p2 = now - (28L * 24 * 60 * 60 * 1000);
-        long p3 = now - (56L * 24 * 60 * 60 * 1000);
-
-        List<Long> periods = Arrays.asList(p1, p2, p3);
-        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(periods, null, null, null);
-
-        assertEquals(3, result.totalCycles);
-        assertEquals(28.0, result.averageCycleLength, 0.5);
-        assertEquals("ROBUST", result.completenessStatus);
-        assertFalse(result.isIrregular);
+        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(Arrays.asList(now, now - 28 * DAY), null, null, null);
+        assertEquals(1, result.totalCycles); assertEquals(28, result.averageCycleLength, 0.1);
+        assertEquals("LIMITED", result.completenessStatus); assertFalse(result.isIrregular);
     }
-
-    @Test
-    public void testIrregularCycleVarianceDetection() {
+    @Test public void duplicateStartsAreIgnoredAndCycleVariationIsMeasured() {
         long now = System.currentTimeMillis();
-        long p1 = now;
-        long p2 = now - (21L * 24 * 60 * 60 * 1000); // 21 day gap
-        long p3 = now - (56L * 24 * 60 * 60 * 1000); // 35 day gap
-
-        List<Long> periods = Arrays.asList(p1, p2, p3);
-        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(periods, null, null, null);
-
-        assertEquals(3, result.totalCycles);
-        assertTrue(result.isIrregular);
+        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(Arrays.asList(now, now - 21 * DAY, now - 21 * DAY, now - 56 * DAY), null, null, null);
+        assertEquals(2, result.totalCycles); assertEquals(28, result.averageCycleLength, 0.1);
+        assertEquals(14, result.cycleVariationDays, 0.1); assertTrue(result.isIrregular);
     }
-
-    @Test
-    public void testSymptomFrequenciesAndNeutralSummaries() {
-        List<AnalyticsEngine.SymptomRecord> symptoms = new ArrayList<>();
-        symptoms.add(new AnalyticsEngine.SymptomRecord("Cramps", "SEVERE", "2026-10-10"));
-        symptoms.add(new AnalyticsEngine.SymptomRecord("Cramps", "MODERATE", "2026-10-11"));
-        symptoms.add(new AnalyticsEngine.SymptomRecord("Headache", "LIGHT", "2026-10-12"));
-
-        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(null, symptoms, null, null);
-
-        assertEquals(2, (int) result.symptomFrequencies.get("Cramps"));
-        assertEquals(1, (int) result.symptomFrequencies.get("Headache"));
-        assertEquals(2, result.neutralSymptomSummaries.size());
-        assertTrue(result.neutralSymptomSummaries.get(0).contains("recorded Cramps on 2 of your logged tracking entries"));
-    }
-
-    @Test
-    public void testPersonalizedRecommendationsUseRealCycleAndSymptomData() {
+    @Test public void invalidAndFutureEntriesDoNotBecomeCycles() {
         long now = System.currentTimeMillis();
-        List<Long> periods = Arrays.asList(
-                now,
-                now - (28L * 24 * 60 * 60 * 1000),
-                now - (56L * 24 * 60 * 60 * 1000)
-        );
-        List<AnalyticsEngine.SymptomRecord> symptoms = new ArrayList<>();
-        symptoms.add(new AnalyticsEngine.SymptomRecord("Cramps", "SEVERE", "2026-10-10"));
-        symptoms.add(new AnalyticsEngine.SymptomRecord("Bloating", "MODERATE", "2026-10-11"));
-
-        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(
-                periods,
-                symptoms,
-                null,
-                Arrays.asList(5, 6),
-                "balanced meals; hydration",
-                "No diagnosed conditions"
-        );
-
-        assertFalse(result.personalizedRecommendations.isEmpty());
-        assertTrue(result.personalizedRecommendations.stream().anyMatch(item -> item.toLowerCase().contains("cycle") || item.toLowerCase().contains("hydration") || item.toLowerCase().contains("cramps")));
-        assertTrue(result.personalizedRecommendations.stream().anyMatch(item -> item.toLowerCase().contains("balanced") || item.toLowerCase().contains("preferences")));
+        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(Arrays.asList(now + DAY, 0L, now), null, null, null);
+        assertEquals(0, result.totalCycles); assertEquals(0, result.averageCycleLength, 0.001);
     }
-
-    @Test
-    public void testMissingDataProducesCautiousRecommendations() {
-        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(null, null, null, null);
-
-        assertEquals("INSUFFICIENT", result.completenessStatus);
-        assertFalse(result.personalizedRecommendations.isEmpty());
-        assertTrue(result.personalizedRecommendations.get(0).toLowerCase().contains("log your period start dates"));
-        assertFalse(result.personalizedRecommendations.get(0).contains("certain"));
+    @Test public void symptomCountsUseRecordedLogsAndMealsHaveNoFabricatedAssociation() {
+        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(null, Arrays.asList(
+                new AnalyticsEngine.SymptomRecord("Cramps", "SEVERE", "2026-10-10"),
+                new AnalyticsEngine.SymptomRecord("Cramps", "MODERATE", ""),
+                new AnalyticsEngine.SymptomRecord("", "", "")), null, null);
+        assertEquals(Integer.valueOf(2), result.symptomFrequencies.get("Cramps"));
+        assertEquals(2, result.symptomLogCount);
+        assertTrue(result.foodAssociationObservations.get(0).contains("not recorded"));
     }
-
-    @Test
-    public void testIrregularCyclesGenerateEstimateWarnings() {
+    @Test public void noDefaultDurationEvenWithCycles() {
         long now = System.currentTimeMillis();
-        List<Long> periods = Arrays.asList(
-                now,
-                now - (21L * 24 * 60 * 60 * 1000),
-                now - (56L * 24 * 60 * 60 * 1000)
-        );
+        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(Arrays.asList(now, now - 28 * DAY, now - 56 * DAY), null, null, null);
+        assertEquals(0, result.averagePeriodDuration, 0.001);
+    }
 
-        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(periods, null, null, null);
+    @Test public void chartIntervalsAreActualChronologicalGapsAndIgnoreDuplicatesAndFutureDates() {
+        long asOf = date(2026, 10, 28);
+        java.util.List<AnalyticsEngine.CycleInterval> values = AnalyticsEngine.getCycleIntervals(Arrays.asList(
+                date(2026, 9, 30), date(2026, 8, 30), date(2026, 9, 30), date(2026, 11, 1)), asOf);
+        assertEquals(1, values.size());
+        assertEquals(31, values.get(0).lengthDays);
+    }
 
-        assertTrue(result.isIrregular);
-        assertTrue(result.personalizedRecommendations.stream().anyMatch(item -> item.toLowerCase().contains("estimate") || item.toLowerCase().contains("varies more than a typical 28-day rhythm")));
+    @Test public void cycleVariabilityUsesObservedRangeAndSevenDayThreshold() {
+        long anchor = date(2026, 10, 28);
+        AnalyticsEngine.AnalyticsResult consistent = AnalyticsEngine.processAnalytics(Arrays.asList(
+                anchor, anchor - 28 * DAY, anchor - 56 * DAY), null, null, null);
+        AnalyticsEngine.AnalyticsResult variable = AnalyticsEngine.processAnalytics(Arrays.asList(
+                anchor, anchor - 36 * DAY, anchor - 64 * DAY), null, null, null);
+        assertEquals(0, consistent.cycleVariationDays, 0.01);
+        assertFalse(consistent.isIrregular);
+        assertEquals(8, variable.cycleVariationDays, 0.01);
+        assertTrue(variable.isIrregular);
+    }
+
+    private static long date(int year, int month, int day) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.clear(); c.set(year, month - 1, day);
+        return c.getTimeInMillis();
     }
 }

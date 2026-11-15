@@ -5,13 +5,13 @@
     android:id="@+id/health_tips_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_ivory"
+    android:background="@drawable/bg_screen_reverse"
     tools:context=".HealthTipsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/deep_plum"
+        android:background="?attr/colorPrimary"
         app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -20,8 +20,8 @@
             android:layout_height="?attr/actionBarSize"
             app:title="Health Tips"
             app:navigationIcon="?attr/homeAsUpIndicator"
-            app:navigationIconTint="@color/white"
-            app:titleTextColor="@color/white" />
+            app:navigationIconTint="?attr/colorOnPrimary"
+            app:titleTextColor="?attr/colorOnPrimary" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -44,11 +44,11 @@
                 android:layout_marginBottom="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
-                app:strokeColor="@color/warm_sand"
-                app:strokeWidth="1dp">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -64,7 +64,7 @@
                         android:fontFamily="@font/nunito"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/deep_plum" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -73,7 +73,7 @@
                         android:fontFamily="@font/nunito"
                         android:textSize="14sp"
                         android:text="Sip water through the day, especially during your period, to help with fatigue and bloating."
-                        android:textColor="@color/text_body" />
+                        android:textColor="?attr/colorOnSurface" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -84,11 +84,11 @@
                 android:layout_marginBottom="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
-                app:strokeColor="@color/warm_sand"
-                app:strokeWidth="1dp">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -104,7 +104,7 @@
                         android:fontFamily="@font/nunito"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/deep_plum" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -113,7 +113,7 @@
                         android:fontFamily="@font/nunito"
                         android:textSize="14sp"
                         android:text="A short walk or light stretching can ease cramps and lift your mood."
-                        android:textColor="@color/text_body" />
+                        android:textColor="?attr/colorOnSurface" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -123,11 +123,11 @@
                 android:layout_height="wrap_content"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
-                app:strokeColor="@color/warm_sand"
-                app:strokeWidth="1dp">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -143,7 +143,7 @@
                         android:fontFamily="@font/nunito"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/deep_plum" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -152,7 +152,7 @@
                         android:fontFamily="@font/nunito"
                         android:textSize="14sp"
                         android:text="Protect sleep and take breaks. Rest is part of staying well, not a setback."
-                        android:textColor="@color/text_body" />
+                        android:textColor="?attr/colorOnSurface" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

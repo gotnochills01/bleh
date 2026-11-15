@@ -49,6 +49,8 @@ public class MedicalAssistanceActivity extends BaseActivity {
     private TextView locationStatusText;
     private MaterialButton useLocationButton;
     private FusedLocationProviderClient fusedLocationClient;
+    private Double lastLatitude;
+    private Double lastLongitude;
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
 
     @Override
@@ -94,6 +96,10 @@ public class MedicalAssistanceActivity extends BaseActivity {
                 saveClinicianReminder();
                 Intent intent = new Intent(this, MainActivity.class);
                 intent.putExtra("OPEN_TAB", "ASSISTANCE");
+                if (lastLatitude != null && lastLongitude != null) {
+                    intent.putExtra(MainActivity.EXTRA_ASSISTANCE_LATITUDE, lastLatitude);
+                    intent.putExtra(MainActivity.EXTRA_ASSISTANCE_LONGITUDE, lastLongitude);
+                }
                 startActivity(intent);
             });
         }
@@ -158,6 +164,8 @@ public class MedicalAssistanceActivity extends BaseActivity {
                         Toast.makeText(this, getString(R.string.location_unavailable_toast), Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    lastLatitude = location.getLatitude();
+                    lastLongitude = location.getLongitude();
                     showLocationStatus(location);
                 })
                 .addOnFailureListener(this, e -> {

@@ -1,6 +1,7 @@
 package com.mahila.controller;
 
 import com.mahila.dto.QuizQuestionDTO;
+import com.mahila.dto.QuizProgressDTO;
 import com.mahila.service.QuizService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -30,5 +31,10 @@ public class AwarenessController {
                                            @RequestParam int total) {
         quizService.saveQuizScore(authentication.getName(), category, difficulty, score, total);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/quizzes/progress")
+    public ResponseEntity<List<QuizProgressDTO>> getProgress(Authentication authentication) {
+        return ResponseEntity.ok(quizService.getQuizProgress(authentication.getName()));
     }
 }

@@ -25,4 +25,21 @@ public class PeriodController {
     public ResponseEntity<PeriodDTO> savePeriod(Authentication authentication, @RequestBody PeriodDTO dto) {
         return ResponseEntity.ok(periodService.savePeriod(authentication.getName(), dto));
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PeriodDTO> updatePeriod(Authentication authentication, @PathVariable Long id, @RequestBody PeriodDTO dto) {
+        return ResponseEntity.ok(periodService.updatePeriod(authentication.getName(), id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePeriod(Authentication authentication, @PathVariable Long id) {
+        periodService.deletePeriod(authentication.getName(), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/client/{clientRecordId}")
+    public ResponseEntity<Void> deleteByClientKey(Authentication authentication, @PathVariable String clientRecordId) {
+        periodService.deletePeriodByClientKey(authentication.getName(), clientRecordId);
+        return ResponseEntity.noContent().build();
+    }
 }

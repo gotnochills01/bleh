@@ -5,7 +5,7 @@
     android:id="@+id/emergency_contacts_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="@drawable/bg_screen"
     tools:context=".EmergencyContactsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -182,7 +182,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/save_contact"
-                app:cornerRadius="16dp" />
+                app:cornerRadius="28dp" />
 
             <LinearLayout
                 android:id="@+id/saved_contacts_container"

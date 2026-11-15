@@ -2,6 +2,8 @@ package com.example.mahila;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
@@ -28,17 +30,24 @@ import com.example.mahila.ui.profile.ProfileFragment;
 import com.example.mahila.ui.tracker.TrackerFragment;
 import com.example.mahila.utils.LocaleHelper;
 import com.example.mahila.utils.SQLiteToMySQLMigrator;
+import com.example.mahila.utils.RemoteHistorySync;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationView;
 
 public class MainActivity extends BaseActivity implements NavigationView.OnNavigationItemSelectedListener {
 
+    public static final String EXTRA_ASSISTANCE_LATITUDE = "assistance_latitude";
+    public static final String EXTRA_ASSISTANCE_LONGITUDE = "assistance_longitude";
+
     private DrawerLayout drawerLayout;
     private MaterialToolbar toolbar;
     private NavigationView navigationView;
     private TokenManager tokenManager;
     private AppPreferences appPreferences;
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
+    private boolean accountSyncRunning;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -103,7 +112,18 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
                 selectedFragment = new TrackerFragment();
                 toolbar.setTitle(R.string.period_tracker_title);
             } else if (itemId == R.id.nav_assistance) {
-                selectedFragment = new AssistanceFragment();
+                Bundle assistanceArgs = new Bundle();
+                Intent launchIntent = getIntent();
+                if (launchIntent != null && launchIntent.hasExtra(EXTRA_ASSISTANCE_LATITUDE)
+                        && launchIntent.hasExtra(EXTRA_ASSISTANCE_LONGITUDE)) {
+                    assistanceArgs.putDouble(EXTRA_ASSISTANCE_LATITUDE,
+                            launchIntent.getDoubleExtra(EXTRA_ASSISTANCE_LATITUDE, Double.NaN));
+                    assistanceArgs.putDouble(EXTRA_ASSISTANCE_LONGITUDE,
+                            launchIntent.getDoubleExtra(EXTRA_ASSISTANCE_LONGITUDE, Double.NaN));
+                }
+                AssistanceFragment assistanceFragment = new AssistanceFragment();
+                assistanceFragment.setArguments(assistanceArgs);
+                selectedFragment = assistanceFragment;
                 toolbar.setTitle(R.string.medical_assistance_title);
             } else if (itemId == R.id.nav_awareness) {
                 selectedFragment = new AwarenessFragment();
@@ -127,6 +147,8 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         if (savedInstanceState == null) {
             if ("ASSISTANCE".equalsIgnoreCase(openTab)) {
                 bottomNav.setSelectedItemId(R.id.nav_assistance);
+            } else if ("TRACKER".equalsIgnoreCase(openTab)) {
+                bottomNav.setSelectedItemId(R.id.nav_tracker);
             } else if ("INSIGHTS".equalsIgnoreCase(openTab)) {
                 navigateToInsights();
             } else {
@@ -138,16 +160,48 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         }
 
         // Safe background SQLite to MySQL migration check
-        SQLiteToMySQLMigrator.checkAndMigrate(this, new SQLiteToMySQLMigrator.MigrationCallback() {
-            @Override
-            public void onSuccess() {
-                // Migrated cleanly or already up-to-date
-            }
+        runAccountSync();
+    }
 
-            @Override
-            public void onFailure(String error) {
-                // Offline mode preserved with local SQLite
+    @Override protected void onStart() {
+        super.onStart();
+        connectivityManager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (connectivityManager != null) {
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(Network network) { runOnUiThread(MainActivity.this::runAccountSync); }
+            };
+            try { connectivityManager.registerDefaultNetworkCallback(networkCallback); } catch (Exception ignored) { networkCallback = null; }
+        }
+    }
+
+    @Override protected void onStop() {
+        if (connectivityManager != null && networkCallback != null) {
+            try { connectivityManager.unregisterNetworkCallback(networkCallback); } catch (Exception ignored) { }
+            networkCallback = null;
+        }
+        super.onStop();
+    }
+
+    private void runAccountSync() {
+        if (accountSyncRunning || isFinishing()) return;
+        accountSyncRunning = true;
+        SQLiteToMySQLMigrator.checkAndMigrate(this, new SQLiteToMySQLMigrator.MigrationCallback() {
+            @Override public void onSuccess() {
+                accountSyncRunning = false;
+                RemoteHistorySync.retrieve(MainActivity.this, MainActivity.this::refreshVisibleHistory);
             }
+            @Override public void onFailure(String error) { accountSyncRunning = false; }
+        });
+    }
+
+    private void refreshVisibleHistory() {
+        runOnUiThread(() -> {
+            androidx.fragment.app.Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+            androidx.fragment.app.Fragment replacement = null;
+            if (current instanceof HomeFragment) replacement = new HomeFragment();
+            else if (current instanceof TrackerFragment) replacement = new TrackerFragment();
+            else if (current instanceof InsightsFragment) replacement = new InsightsFragment();
+            if (replacement != null) getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, replacement).commitAllowingStateLoss();
         });
     }
 

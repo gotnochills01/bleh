@@ -38,17 +38,11 @@ public class AnalyticsService {
         List<Symptom> symptoms = symptomRepository.findByUserIdOrderByLoggedDateDesc(user.getId());
         List<Mood> moods = moodRepository.findByUserIdOrderByLoggedDateDesc(user.getId());
 
-        double avgCycleLength = 28.0;
-        double avgPeriodDuration = 5.0;
-        String regularity = "Regular (±2 days)";
+        Double avgCycleLength = null;
+        Double avgPeriodDuration = null;
+        String regularity = "Insufficient recorded intervals";
         String completeness = "INSUFFICIENT";
         List<Integer> cycleHistory = new ArrayList<>();
-
-        if (periods.size() >= 3) {
-            completeness = "ROBUST";
-        } else if (periods.size() >= 1) {
-            completeness = "MODERATE";
-        }
 
         // Calculate period durations
         List<Long> durations = new ArrayList<>();
@@ -61,27 +55,26 @@ public class AnalyticsService {
             }
         }
         if (!durations.isEmpty()) {
-            avgPeriodDuration = durations.stream().mapToLong(Long::longValue).average().orElse(5.0);
+            avgPeriodDuration = durations.stream().mapToLong(Long::longValue).average().orElseThrow();
         }
 
         // Calculate cycle lengths
-        if (periods.size() >= 2) {
-            List<Long> gaps = new ArrayList<>();
-            for (int i = 0; i < periods.size() - 1; i++) {
-                long days = ChronoUnit.DAYS.between(periods.get(i + 1).getStartDate(), periods.get(i).getStartDate());
-                if (days >= 15 && days <= 60) {
-                    gaps.add(days);
-                    cycleHistory.add((int) days);
-                }
-            }
-            if (!gaps.isEmpty()) {
-                double computedAvg = gaps.stream().mapToLong(Long::longValue).average().orElse(28.0);
-                avgCycleLength = computedAvg;
-                long variance = gaps.stream().mapToLong(g -> Math.abs(g - (long) computedAvg)).max().orElse(0L);
-                if (variance > 4) {
-                    regularity = "Irregular (High Variance)";
-                }
-            }
+        for (int i = periods.size() - 1; i > 0; i--) {
+            if (periods.get(i).getStartDate() == null || periods.get(i - 1).getStartDate() == null) continue;
+            long days = ChronoUnit.DAYS.between(periods.get(i).getStartDate(), periods.get(i - 1).getStartDate());
+            if (days > 0 && days <= Integer.MAX_VALUE) cycleHistory.add((int) days);
+        }
+        if (!cycleHistory.isEmpty()) {
+            List<Integer> sorted = new ArrayList<>(cycleHistory);
+            Collections.sort(sorted);
+            int middle = sorted.size() / 2;
+            avgCycleLength = sorted.size() % 2 == 1 ? sorted.get(middle)
+                    : (sorted.get(middle - 1) + sorted.get(middle)) / 2.0;
+            completeness = sorted.size() >= 2 ? "PARTIAL" : "LIMITED";
+            int spread = sorted.get(sorted.size() - 1) - sorted.get(0);
+            regularity = sorted.size() < 2 ? "Need more intervals to compare variation"
+                    : spread > 7 ? "Recorded intervals vary substantially in this sample"
+                    : "Recorded intervals are relatively consistent in this sample";
         }
 
         Map<String, Integer> symptomFreq = new HashMap<>();
@@ -109,7 +102,7 @@ public class AnalyticsService {
                 .dataCompletenessStatus(completeness)
                 .mostCommonSymptom(topSymptom)
                 .mostCommonMood(topMood)
-                .totalCyclesTracked(periods.size())
+                .totalCyclesTracked(cycleHistory.size())
                 .cycleLengthHistory(cycleHistory)
                 .symptomFrequencies(symptomFreq)
                 .moodFrequencies(moodFreq)

@@ -1,9 +1,9 @@
 package com.example.mahila.api;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 
 import org.json.JSONObject;
 
@@ -12,238 +12,154 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.ConnectException;
-import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+import com.example.mahila.BuildConfig;
+
 public class ApiClient {
-
-    private static final String TAG = "ApiClient";
-    private static final String DEFAULT_EMULATOR_BASE_URL = "http://10.0.2.2:8080/";
-    private static String customBaseUrl = null;
-
-    private static final int CONNECT_TIMEOUT_MS = 10000;
-    private static final int READ_TIMEOUT_MS = 10000;
-
-    private static final ExecutorService executor = Executors.newFixedThreadPool(4);
-    private static Handler mainHandler = null;
 
     public interface ApiCallback<T> {
         void onSuccess(T result);
         void onError(String message);
     }
 
-    private static synchronized void postToMainThread(Runnable runnable) {
-        if (mainHandler == null) {
-            try {
-                Looper looper = Looper.getMainLooper();
-                if (looper != null) {
-                    mainHandler = new Handler(looper);
-                }
-            } catch (Exception ignored) {}
+    private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8080/";
+    private static final String DEVICE_BASE_URL = BuildConfig.BACKEND_BASE_URL;
+    private static Retrofit retrofit = null;
+    private static final ExecutorService executor = Executors.newCachedThreadPool();
+
+    public static synchronized String getBaseUrl() {
+        if (BuildConfig.DEBUG && isEmulator()) {
+            return EMULATOR_BASE_URL;
         }
-        if (mainHandler != null) {
-            mainHandler.post(runnable);
-        } else {
-            runnable.run();
-        }
+        return DEVICE_BASE_URL.isEmpty() ? null : DEVICE_BASE_URL;
     }
 
-    public static void setCustomBaseUrl(String url) {
-        if (url != null && !url.trim().isEmpty()) {
-            if (!url.endsWith("/")) {
-                url = url + "/";
+    public static synchronized Retrofit getClient() {
+        if (retrofit == null) {
+            String baseUrl = getBaseUrl();
+            if (baseUrl == null) {
+                throw new IllegalStateException("No production API endpoint is configured in this build.");
             }
-            customBaseUrl = url;
-        } else {
-            customBaseUrl = null;
+            retrofit = new Retrofit.Builder()
+                    .baseUrl(baseUrl)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build();
         }
+        return retrofit;
     }
 
-    public static String getBaseUrl() {
-        return customBaseUrl != null ? customBaseUrl : DEFAULT_EMULATOR_BASE_URL;
-    }
-
-    private static String buildFullUrl(String endpoint) {
-        if (endpoint == null) endpoint = "";
-        if (endpoint.startsWith("/")) {
-            endpoint = endpoint.substring(1);
-        }
-        return getBaseUrl() + endpoint;
-    }
-
-    public static void postRequest(Context context, String endpoint, JSONObject body, ApiCallback<String> callback) {
-        executor.execute(() -> {
-            HttpURLConnection conn = null;
-            String fullUrl = buildFullUrl(endpoint);
-            Log.d(TAG, "Executing POST request to: " + fullUrl);
-
-            try {
-                URL url = new URL(fullUrl);
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-                conn.setReadTimeout(READ_TIMEOUT_MS);
-                conn.setRequestMethod("POST");
-                conn.setRequestProperty("Content-Type", "application/json");
-                conn.setRequestProperty("Accept", "application/json");
-
-                TokenManager tm = new TokenManager(context);
-                String token = tm.getToken();
-                if (token != null && !token.trim().isEmpty()) {
-                    conn.setRequestProperty("Authorization", "Bearer " + token);
-                }
-
-                if (body != null) {
-                    conn.setDoOutput(true);
-                    try (OutputStream os = conn.getOutputStream()) {
-                        byte[] input = body.toString().getBytes(StandardCharsets.UTF_8);
-                        os.write(input, 0, input.length);
-                    }
-                }
-
-                int code = conn.getResponseCode();
-                Log.d(TAG, "POST " + fullUrl + " returned status code: " + code);
-
-                if (code >= 200 && code < 300) {
-                    String response = readStream(conn.getInputStream());
-                    postToMainThread(() -> callback.onSuccess(response));
-                } else {
-                    String errorBody = readStream(conn.getErrorStream());
-                    String errorMessage = formatHttpErrorMessage(code, errorBody);
-                    Log.w(TAG, "POST " + fullUrl + " failed: " + errorMessage);
-                    postToMainThread(() -> callback.onError(errorMessage));
-                }
-
-            } catch (ConnectException e) {
-                String msg = "Could not connect to server at " + fullUrl + ". Check server port 8080 or physical phone LAN IP settings.";
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
-            } catch (SocketTimeoutException e) {
-                String msg = "Server connection timed out at " + fullUrl + ". Please try again.";
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
-            } catch (Exception e) {
-                String msg = "Network error (" + e.getClass().getSimpleName() + "): " + e.getMessage();
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
-            } finally {
-                if (conn != null) {
-                    conn.disconnect();
-                }
-            }
-        });
-    }
-
-    public static void putRequest(Context context, String endpoint, JSONObject body, ApiCallback<String> callback) {
-        executor.execute(() -> {
-            HttpURLConnection conn = null;
-            String fullUrl = buildFullUrl(endpoint);
-            Log.d(TAG, "Executing PUT request to: " + fullUrl);
-
-            try {
-                URL url = new URL(fullUrl);
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-                conn.setReadTimeout(READ_TIMEOUT_MS);
-                conn.setRequestMethod("PUT");
-                conn.setRequestProperty("Content-Type", "application/json");
-                conn.setRequestProperty("Accept", "application/json");
-
-                TokenManager tm = new TokenManager(context);
-                String token = tm.getToken();
-                if (token != null && !token.trim().isEmpty()) {
-                    conn.setRequestProperty("Authorization", "Bearer " + token);
-                }
-
-                if (body != null) {
-                    conn.setDoOutput(true);
-                    try (OutputStream os = conn.getOutputStream()) {
-                        byte[] input = body.toString().getBytes(StandardCharsets.UTF_8);
-                        os.write(input, 0, input.length);
-                    }
-                }
-
-                int code = conn.getResponseCode();
-                Log.d(TAG, "PUT " + fullUrl + " returned status code: " + code);
-
-                if (code >= 200 && code < 300) {
-                    String response = readStream(conn.getInputStream());
-                    postToMainThread(() -> callback.onSuccess(response));
-                } else {
-                    String errorBody = readStream(conn.getErrorStream());
-                    String errorMessage = formatHttpErrorMessage(code, errorBody);
-                    Log.w(TAG, "PUT " + fullUrl + " failed: " + errorMessage);
-                    postToMainThread(() -> callback.onError(errorMessage));
-                }
-
-            } catch (ConnectException e) {
-                String msg = "Could not connect to server at " + fullUrl + ". Check server port 8080 or physical phone LAN IP settings.";
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
-            } catch (SocketTimeoutException e) {
-                String msg = "Server connection timed out at " + fullUrl + ". Please try again.";
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
-            } catch (Exception e) {
-                String msg = "Network error (" + e.getClass().getSimpleName() + "): " + e.getMessage();
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
-            } finally {
-                if (conn != null) {
-                    conn.disconnect();
-                }
-            }
-        });
+    private static boolean isEmulator() {
+        String fingerprint = Build.FINGERPRINT;
+        String model = Build.MODEL;
+        String product = Build.PRODUCT;
+        String hardware = Build.HARDWARE;
+        return (fingerprint != null && (fingerprint.startsWith("generic") || fingerprint.startsWith("unknown")))
+                || (model != null && (model.contains("Emulator") || model.contains("Android SDK built for")))
+                || (product != null && (product.contains("sdk_gphone") || product.equals("google_sdk")
+                || product.equals("sdk") || product.equals("sdk_x86") || product.equals("vbox86p")))
+                || (hardware != null && (hardware.equals("goldfish") || hardware.equals("ranchu")));
     }
 
     public static void getRequest(Context context, String endpoint, ApiCallback<String> callback) {
+        executeRequest(context, "GET", endpoint, null, callback);
+    }
+
+    public static void postRequest(Context context, String endpoint, JSONObject payload, ApiCallback<String> callback) {
+        executeRequest(context, "POST", endpoint, payload, callback);
+    }
+
+    public static void putRequest(Context context, String endpoint, JSONObject payload, ApiCallback<String> callback) {
+        executeRequest(context, "PUT", endpoint, payload, callback);
+    }
+
+    public static void deleteRequest(Context context, String endpoint, ApiCallback<String> callback) {
+        executeRequest(context, "DELETE", endpoint, null, callback);
+    }
+
+    private static void executeRequest(Context context, String method, String endpoint, JSONObject payload, ApiCallback<String> callback) {
         executor.execute(() -> {
             HttpURLConnection conn = null;
-            String fullUrl = buildFullUrl(endpoint);
-            Log.d(TAG, "Executing GET request to: " + fullUrl);
-
+            String fullUrl = null;
             try {
+                String baseUrl = getBaseUrl();
+                if (baseUrl == null) {
+                    notifyError(callback, "No production API endpoint is configured in this build.");
+                    return;
+                }
+                if (endpoint.startsWith("http://") || endpoint.startsWith("https://")) {
+                    fullUrl = endpoint;
+                } else {
+                    if (endpoint.startsWith("/")) {
+                        fullUrl = baseUrl + endpoint.substring(1);
+                    } else {
+                        fullUrl = baseUrl + endpoint;
+                    }
+                }
+
                 URL url = new URL(fullUrl);
                 conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-                conn.setReadTimeout(READ_TIMEOUT_MS);
-                conn.setRequestMethod("GET");
+                conn.setRequestMethod(method);
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(endpoint.contains(ApiService.AI_CHAT) ? 45000 : 10000);
+                conn.setRequestProperty("Content-Type", "application/json; utf-8");
                 conn.setRequestProperty("Accept", "application/json");
 
-                TokenManager tm = new TokenManager(context);
-                String token = tm.getToken();
-                if (token != null && !token.trim().isEmpty()) {
-                    conn.setRequestProperty("Authorization", "Bearer " + token);
+                if (context != null) {
+                    TokenManager tokenManager = new TokenManager(context);
+                    String token = tokenManager.getToken();
+                    if (token != null && !token.isEmpty()) {
+                        conn.setRequestProperty("Authorization", "Bearer " + token);
+                    }
                 }
 
-                int code = conn.getResponseCode();
-                Log.d(TAG, "GET " + fullUrl + " returned status code: " + code);
+                if (payload != null && ("POST".equals(method) || "PUT".equals(method))) {
+                    conn.setDoOutput(true);
+                    try (OutputStream os = conn.getOutputStream()) {
+                        byte[] input = payload.toString().getBytes(StandardCharsets.UTF_8);
+                        os.write(input, 0, input.length);
+                    }
+                }
 
-                if (code >= 200 && code < 300) {
-                    String response = readStream(conn.getInputStream());
-                    postToMainThread(() -> callback.onSuccess(response));
+                int responseCode = conn.getResponseCode();
+                InputStream is = (responseCode >= 200 && responseCode < 300)
+                        ? conn.getInputStream()
+                        : conn.getErrorStream();
+
+                StringBuilder response = new StringBuilder();
+                if (is != null) {
+                    try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            response.append(line.trim());
+                        }
+                    }
+                }
+
+                String responseStr = response.toString();
+                if (responseCode >= 200 && responseCode < 300) {
+                    notifySuccess(callback, responseStr);
                 } else {
-                    String errorBody = readStream(conn.getErrorStream());
-                    String errorMessage = formatHttpErrorMessage(code, errorBody);
-                    Log.w(TAG, "GET " + fullUrl + " failed: " + errorMessage);
-                    postToMainThread(() -> callback.onError(errorMessage));
+                    String errorMsg = "HTTP " + responseCode;
+                    if (!responseStr.isEmpty()) {
+                        errorMsg += ": " + responseStr;
+                    }
+                    notifyError(callback, errorMsg);
                 }
 
-            } catch (ConnectException e) {
-                String msg = "Could not connect to server at " + fullUrl + ". Check server port 8080 or physical phone LAN IP settings.";
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
             } catch (SocketTimeoutException e) {
-                String msg = "Server connection timed out at " + fullUrl + ". Please try again.";
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
+                notifyError(callback, "Connection timed out at " + fullUrl + ". " + developmentConnectionHelp());
+            } catch (ConnectException e) {
+                notifyError(callback, "Could not connect to " + fullUrl + ". " + developmentConnectionHelp());
             } catch (Exception e) {
-                String msg = "Network error (" + e.getClass().getSimpleName() + "): " + e.getMessage();
-                Log.e(TAG, msg, e);
-                postToMainThread(() -> callback.onError(msg));
+                notifyError(callback, e.getMessage() != null ? e.getMessage() : "Network error");
             } finally {
                 if (conn != null) {
                     conn.disconnect();
@@ -252,46 +168,36 @@ public class ApiClient {
         });
     }
 
-    private static String readStream(InputStream is) {
-        if (is == null) return "";
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line.trim());
-            }
-            return sb.toString();
-        } catch (Exception e) {
-            return "";
+    private static String developmentConnectionHelp() {
+        if (BuildConfig.DEBUG && !isEmulator()) {
+            return "For a USB-connected phone, start Spring Boot on the laptop and run `adb reverse tcp:8080 tcp:8080` with an authorized USB-debugging connection. Then retry.";
         }
+        if (BuildConfig.DEBUG) {
+            return "Check that Spring Boot is running on the laptop at port 8080.";
+        }
+        return "Check the configured service and network connection.";
     }
 
-    private static String formatHttpErrorMessage(int statusCode, String errorBody) {
-        if (errorBody != null && !errorBody.trim().isEmpty()) {
-            try {
-                JSONObject json = new JSONObject(errorBody);
-                if (json.has("message")) {
-                    return json.getString("message");
-                } else if (json.has("error")) {
-                    return json.getString("error");
-                }
-            } catch (Exception ignored) {
-                return errorBody;
+    private static void notifySuccess(ApiCallback<String> callback, String result) {
+        if (callback == null) return;
+        postToMainThread(() -> callback.onSuccess(result));
+    }
+
+    private static void notifyError(ApiCallback<String> callback, String message) {
+        if (callback == null) return;
+        postToMainThread(() -> callback.onError(message));
+    }
+
+    private static void postToMainThread(Runnable runnable) {
+        try {
+            Looper mainLooper = Looper.getMainLooper();
+            if (mainLooper != null) {
+                new Handler(mainLooper).post(runnable);
+                return;
             }
+        } catch (Throwable ignored) {
+            // Unmocked in JVM unit tests
         }
-        switch (statusCode) {
-            case 400:
-                return "Bad Request. Check your input details.";
-            case 401:
-                return "Invalid email or password.";
-            case 403:
-                return "Access forbidden by server.";
-            case 404:
-                return "Server endpoint not found.";
-            case 500:
-                return "Internal server error on backend.";
-            default:
-                return "Server returned HTTP error " + statusCode;
-        }
+        runnable.run();
     }
 }

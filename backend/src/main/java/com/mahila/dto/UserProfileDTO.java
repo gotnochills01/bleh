@@ -20,6 +20,7 @@ public class UserProfileDTO {
     private String bloodGroup;
     private String city;
     private String emergencyMedicalNotes;
+    private String diagnosedConditions;
     private Integer averageCycleLength;
     private Integer averagePeriodLength;
     private String preferredLanguage;

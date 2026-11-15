@@ -4,11 +4,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="16dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+    app:cardCornerRadius="20dp"
     app:cardElevation="2dp"
-    app:strokeColor="@color/warm_sand"
-    app:strokeWidth="1dp">
+    app:strokeColor="?attr/colorOutlineVariant"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,13 +22,20 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="Nutrition"
+                android:src="@drawable/ic_nutrition_leaf" />
+
             <TextView
                 android:id="@+id/tv_food_name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/nunito"
-                android:textColor="@color/deep_plum"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -36,11 +43,11 @@
                 android:id="@+id/tv_meal_category"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_landing_hero"
+                android:background="@drawable/bg_chip_surface"
                 android:fontFamily="@font/nunito"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:textColor="@color/deep_plum"
+                android:textColor="?attr/colorPrimary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -51,7 +58,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:fontFamily="@font/nunito"
-            android:textColor="@color/sage_green"
+            android:textColor="?attr/colorTertiary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -61,7 +68,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:fontFamily="@font/nunito"
-            android:textColor="@color/text_body"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="13sp" />
 
         <LinearLayout
@@ -92,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/nunito"
                 android:text="Clinical Research Link"
-                android:textColor="@color/deep_plum"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -101,10 +108,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:background="@color/warm_sand"
+            android:background="?attr/colorSurfaceContainer"
             android:fontFamily="@font/nunito"
             android:padding="8dp"
-            android:textColor="@color/deep_plum"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="11sp"
             android:visibility="gone" />
 

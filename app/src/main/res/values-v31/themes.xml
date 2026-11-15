@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Mahila.Launch" parent="Theme.Mahila">
+        <item name="android:windowSplashScreenBackground">#3B1F2B</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_mahila_mark</item>
+        <item name="android:windowSplashScreenAnimationDuration">450</item>
+        <item name="android:windowBackground">@color/md_theme_light_background</item>
+    </style>
+</resources>

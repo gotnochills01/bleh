@@ -2,8 +2,6 @@ package com.example.mahila.ui.home;
 
 import android.content.Intent;
 import android.database.Cursor;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,7 +10,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.mahila.AiChatActivity;
@@ -23,11 +20,13 @@ import com.example.mahila.NutritionActivity;
 import com.example.mahila.R;
 import com.example.mahila.api.TokenManager;
 import com.example.mahila.utils.CycleCalculator;
+import com.example.mahila.utils.ProfileAvatar;
+import com.example.mahila.utils.ProfileFieldValues;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.imageview.ShapeableImageView;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -41,7 +40,10 @@ public class HomeFragment extends Fragment {
     private TextView tvNextPeriod;
     private TextView tvFertileWindow;
     private TextView tvAiInsightText;
+    private TextView tvAiInsightDetail;
     private Chip chipPhaseBadge;
+    private LinearProgressIndicator cycleProgress;
+    private MaterialButton btnViewCycleInsights;
     private ShapeableImageView imgProfile;
 
     private TokenManager tokenManager;
@@ -59,7 +61,10 @@ public class HomeFragment extends Fragment {
         tvNextPeriod    = root.findViewById(R.id.tv_next_period);
         tvFertileWindow = root.findViewById(R.id.tv_fertile_window);
         tvAiInsightText = root.findViewById(R.id.tv_ai_insight_text);
+        tvAiInsightDetail = root.findViewById(R.id.tv_ai_insight_detail);
+        btnViewCycleInsights = root.findViewById(R.id.btn_view_cycle_insights);
         chipPhaseBadge  = root.findViewById(R.id.chip_phase_badge);
+        cycleProgress = root.findViewById(R.id.progress_cycle);
         imgProfile      = root.findViewById(R.id.img_profile);
 
         // Time-of-day greeting
@@ -74,6 +79,7 @@ public class HomeFragment extends Fragment {
         String name = tokenManager.getUserName();
 
         displayAvatar();
+        refreshCycleSummary();
 
         List<Long> periodHistory = new ArrayList<>();
         String diagnosedConditions = null;
@@ -109,47 +115,53 @@ public class HomeFragment extends Fragment {
             } catch (Exception ignored) {}
         }
 
-        if (name == null || name.trim().isEmpty()) name = "Friend";
+        name = ProfileFieldValues.forDisplay(name);
+        if (name.isEmpty()) name = "Friend";
         tvUserName.setText(name);
 
         // Cycle calculations
-        CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(periodHistory, 28);
+        CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(periodHistory, 0);
+        updateCycleInsight(info);
 
-        if (periodHistory.isEmpty()) {
-            tvCycleDay.setText("Day --");
-            tvCyclePhase.setText("No Period History Logged");
-            tvNextPeriod.setText("Not Available");
-            tvFertileWindow.setText("Not Available");
+        if (!info.isEstimated) {
+            tvCycleDay.setText(info.cycleDay > 0 ? "Day " + info.cycleDay : "Day --");
+            tvCyclePhase.setText(info.currentPhase);
+            tvNextPeriod.setText(info.nextPeriodDate);
+            tvFertileWindow.setText("Not estimated");
             if (chipPhaseBadge != null) {
-                chipPhaseBadge.setText("Log First Period");
+                chipPhaseBadge.setText(periodHistory.isEmpty() ? "Log period starts" : "More history needed");
             }
-            if (tvAiInsightText != null) {
-                tvAiInsightText.setText("No period logged yet. Click 'Log Period' below to record your cycle and enable intelligent predictions.");
-            }
+            if (cycleProgress != null) { cycleProgress.setMax(1); cycleProgress.setProgress(0); }
         } else {
             tvCycleDay.setText("Day " + info.cycleDay);
             tvCyclePhase.setText(info.currentPhase);
             tvNextPeriod.setText(info.nextPeriodDate);
-            tvFertileWindow.setText(info.ovulationWindow);
+            tvFertileWindow.setText("Not estimated");
 
             if (chipPhaseBadge != null) {
-                chipPhaseBadge.setText(info.isIrregular ? info.currentPhase + " (Irregular)" : info.currentPhase);
+                chipPhaseBadge.setText(info.isIrregular ? "Estimate · variable" : "Estimate");
+            }
+            if (cycleProgress != null) {
+                cycleProgress.setMax(Math.max(1, (int) Math.round(info.averageCycleLength)));
+                cycleProgress.setProgress(Math.min(cycleProgress.getMax(), info.cycleDay));
             }
 
-            if (tvAiInsightText != null) {
-                StringBuilder insight = new StringBuilder(getCycleInsightText(info.currentPhase));
-                if (diagnosedConditions != null && !diagnosedConditions.trim().isEmpty()) {
-                    insight.append("\n\n• Profile Health Condition: ").append(diagnosedConditions).append(" noted. Consult your doctor for tailored care.");
-                }
-                tvAiInsightText.setText(insight.toString());
-            }
         }
 
         // Quick action buttons
         MaterialButton btnLogPeriod = root.findViewById(R.id.btn_quick_log_period);
         if (btnLogPeriod != null) {
-            btnLogPeriod.setOnClickListener(v ->
-                    startActivity(new Intent(requireContext(), com.example.mahila.PeriodTrackerActivity.class)));
+            btnLogPeriod.setOnClickListener(v -> {
+                    Intent trackerIntent = new Intent(requireContext(), com.example.mahila.MainActivity.class);
+                    trackerIntent.putExtra("OPEN_TAB", "TRACKER");
+                    startActivity(trackerIntent);
+            });
+        }
+
+        MaterialButton btnLogSymptoms = root.findViewById(R.id.btn_quick_log_symptoms);
+        if (btnLogSymptoms != null) {
+            btnLogSymptoms.setOnClickListener(v ->
+                    startActivity(new Intent(requireContext(), com.example.mahila.SymptomLoggerActivity.class)));
         }
 
         MaterialButton btnAiChat = root.findViewById(R.id.btn_quick_ai_chat);
@@ -168,6 +180,7 @@ public class HomeFragment extends Fragment {
         if (btnOpenInsights != null) {
             btnOpenInsights.setOnClickListener(v -> openInsightsFragment());
         }
+        if (btnViewCycleInsights != null) btnViewCycleInsights.setOnClickListener(v -> openInsightsFragment());
 
         // Nutrition Card click listeners
         View cardNutrition = root.findViewById(R.id.card_nutrition_banner);
@@ -189,8 +202,55 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         displayAvatar();
+        refreshCycleSummary();
     }
 
+    private void refreshCycleSummary() {
+        if (!isAdded() || tvCycleDay == null || tokenManager == null) return;
+        String email = tokenManager.getUserEmail();
+        List<Long> history = new ArrayList<>();
+        if (email != null && !email.trim().isEmpty()) {
+            try (DatabaseHelper db = new DatabaseHelper(requireContext()); Cursor c = db.getPeriod(email)) {
+                if (c != null && c.moveToFirst()) {
+                    int col = c.getColumnIndex(DatabaseHelper.KEY_PERIOD_DATE);
+                    do { if (col >= 0 && !c.isNull(col)) history.add(c.getLong(col)); } while (c.moveToNext());
+                }
+            } catch (Exception ignored) { }
+        }
+        CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(history, 0);
+        updateCycleInsight(info);
+        if (!info.isEstimated) {
+            tvCycleDay.setText(info.cycleDay > 0 ? "Day " + info.cycleDay : "Day --");
+            tvCyclePhase.setText(info.currentPhase);
+            tvNextPeriod.setText(info.nextPeriodDate);
+            tvFertileWindow.setText("Not estimated");
+            if (chipPhaseBadge != null) chipPhaseBadge.setText(history.isEmpty() ? "Log period starts" : "More history needed");
+            if (cycleProgress != null) { cycleProgress.setMax(1); cycleProgress.setProgress(0); }
+        } else {
+            tvCycleDay.setText("Day " + info.cycleDay);
+            tvCyclePhase.setText(info.currentPhase);
+            tvNextPeriod.setText(info.nextPeriodDate);
+            tvFertileWindow.setText("Not estimated");
+            if (chipPhaseBadge != null) chipPhaseBadge.setText(info.isIrregular ? "Estimate · variable" : "Estimate");
+            if (cycleProgress != null) {
+                cycleProgress.setMax(Math.max(1, (int) Math.round(info.averageCycleLength)));
+                cycleProgress.setProgress(Math.min(cycleProgress.getMax(), info.cycleDay));
+            }
+        }
+    }
+
+    private void updateCycleInsight(CycleCalculator.CycleInfo info) {
+        if (tvAiInsightText == null) return;
+        if (!info.isEstimated) {
+            tvAiInsightText.setText("Add period starts to build your personal estimate.");
+            if (info.intervalCount >= 2) tvAiInsightText.setText("Review recorded dates before using a cycle estimate.");
+            if (tvAiInsightDetail != null) tvAiInsightDetail.setText("");
+        } else {
+            String summary = info.isIrregular ? "Your recorded cycles vary. " : "Your recorded cycles are relatively consistent. ";
+            tvAiInsightText.setText(summary + "Next period estimate: " + info.nextPeriodDate + ".");
+            if (tvAiInsightDetail != null) tvAiInsightDetail.setText("Based on " + info.intervalCount + " recorded intervals.");
+        }
+    }
     private void displayAvatar() {
         if (imgProfile == null) return;
 
@@ -198,27 +258,9 @@ public class HomeFragment extends Fragment {
         if (appPreferences == null) appPreferences = new AppPreferences(requireContext());
 
         String email = tokenManager.getUserEmail();
-        if (email == null || email.isEmpty()) email = "guest_user";
+        if (email == null) email = "";
 
-        String path = appPreferences.getProfileImagePath(email);
-        if (path != null && !path.isEmpty()) {
-            File file = new File(path);
-            if (file.exists()) {
-                Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
-                if (bitmap != null) {
-                    imgProfile.setImageBitmap(bitmap);
-                    imgProfile.setPadding(0, 0, 0, 0);
-                    imgProfile.setImageTintList(null);
-                    return;
-                }
-            }
-        }
-
-        // Fallback vector
-        imgProfile.setImageResource(R.drawable.ic_person);
-        int paddingDp = (int) (10 * getResources().getDisplayMetrics().density);
-        imgProfile.setPadding(paddingDp, paddingDp, paddingDp, paddingDp);
-        imgProfile.setImageTintList(ContextCompat.getColorStateList(requireContext(), R.color.deep_plum));
+        ProfileAvatar.bind(requireContext(), imgProfile, appPreferences, email, 8);
     }
 
     private void openInsightsFragment() {
@@ -227,17 +269,5 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    private String getCycleInsightText(String phase) {
-        if (phase == null) return "Track your symptoms daily to receive personalized wellness guidance.";
-        if (phase.toLowerCase().contains("menstrual")) {
-            return "During your menstrual phase, prioritize gentle rest, warm hydration, and iron-rich foods like leafy greens.";
-        } else if (phase.toLowerCase().contains("follicular")) {
-            return "Energy levels rise in the follicular phase! Ideal time for moderate exercise and fresh complex carbohydrates.";
-        } else if (phase.toLowerCase().contains("ovulat")) {
-            return "Peak fertility phase. Stay well hydrated, incorporate healthy fats, and keep track of basal temperature changes.";
-        } else if (phase.toLowerCase().contains("luteal")) {
-            return "In the luteal phase, focus on stress management, magnesium-rich foods, and consistent sleep hygiene.";
-        }
-        return "Track your cycle consistently to get tailored metabolic and wellness insights.";
-    }
+
 }

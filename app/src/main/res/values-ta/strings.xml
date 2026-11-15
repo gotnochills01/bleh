@@ -31,7 +31,7 @@
     <string name="title_health_insights">சுகாதார நுண்ணறிவு</string>
     <string name="title_reminders">வரவிருக்கும் நினைவூட்டல்கள்</string>
     <string name="title_ai_suggestions">AI ஆலோசனைகள்</string>
-    <string name="ai_disclaimer">AI உதவி கல்வித் தகவலை மட்டுமே வழங்குகிறது. மருத்துவரை அணுகவும்.</string>
+    <string name="ai_disclaimer">AI உதவி பொதுக் கல்வித் தகவலை மட்டுமே வழங்கும்; நோயறிதல் செய்யாது. பதில்களுக்காக உங்கள் செய்திகள் Google Gemini-க்கு அனுப்பப்படும்; அடையாளம் காணக்கூடிய விவரங்களைப் பகிர வேண்டாம். மருத்துவ உதவிக்கு மருத்துவரை அணுகவும்.</string>
     <string name="language_english">English</string>
     <string name="language_kannada">ಕನ್ನಡ</string>
     <string name="language_hindi">हिन्दी</string>

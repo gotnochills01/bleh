@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.mahila.api.ApiClient;
 import com.example.mahila.api.ApiService;
 import com.example.mahila.api.TokenManager;
+import com.example.mahila.utils.ProfileFieldValues;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
@@ -123,7 +124,7 @@ public class ProfileActivity extends BaseActivity {
             if (cursor.moveToFirst()) {
                 int nameIndex = cursor.getColumnIndex(DatabaseHelper.KEY_NAME);
                 int ageIndex = cursor.getColumnIndex(DatabaseHelper.KEY_AGE);
-                if (nameIndex != -1) currentName = cursor.getString(nameIndex);
+                if (nameIndex != -1) currentName = ProfileFieldValues.forDisplay(cursor.getString(nameIndex));
                 if (ageIndex != -1) currentAge = cursor.getInt(ageIndex);
             }
             cursor.close();
@@ -238,7 +239,7 @@ public class ProfileActivity extends BaseActivity {
                 int emailIndex = userCursor.getColumnIndex(DatabaseHelper.KEY_EMAIL);
                 int ageIndex = userCursor.getColumnIndex(DatabaseHelper.KEY_AGE);
 
-                String name = (nameIndex != -1) ? userCursor.getString(nameIndex) : "";
+                String name = (nameIndex != -1) ? ProfileFieldValues.forDisplay(userCursor.getString(nameIndex)) : "";
                 String email = (emailIndex != -1) ? userCursor.getString(emailIndex) : currentEmail;
                 int age = (ageIndex != -1) ? userCursor.getInt(ageIndex) : 0;
 
@@ -287,11 +288,8 @@ public class ProfileActivity extends BaseActivity {
             long daysBetween = TimeUnit.MILLISECONDS.toDays(diffMillis);
             int cycleDay = (int) daysBetween + 1;
 
-            Calendar nextPeriodCal = (Calendar) lastPeriodCal.clone();
-            nextPeriodCal.add(Calendar.DAY_OF_MONTH, 28);
-
             txtPeriodDate.setText("Last Period: " + sdf.format(lastPeriodDate) + " (Cycle Day " + cycleDay + ")");
-            txtPrediction.setText("Next Period: " + sdf.format(nextPeriodCal.getTime()));
+            txtPrediction.setText("Next Period: Not available from one start date");
         } else {
             txtPeriodDate.setText("Last Period: No date selected");
             txtPrediction.setText("Next Period: Not Available");

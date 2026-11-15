@@ -4,7 +4,7 @@
     android:id="@+id/landing_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="@drawable/bg_screen"
     android:fillViewport="true">
 
     <LinearLayout
@@ -15,10 +15,10 @@
         android:padding="24dp">
 
         <ImageView
+            android:id="@+id/img_landing_logo"
             android:layout_width="120dp"
             android:layout_height="120dp"
-            android:src="@drawable/ic_ai_sparkle"
-            app:tint="?attr/colorPrimary"
+            android:src="@drawable/ic_mahila_mark"
             android:layout_marginBottom="24dp" />
 
         <TextView
@@ -29,6 +29,17 @@
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
             android:fontFamily="@font/nunito" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/brand_tagline"
+            android:textColor="@color/muted_rose"
+            android:textSize="15sp"
+            android:fontFamily="@font/nunito"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -46,7 +57,7 @@
             android:layout_height="wrap_content"
             app:cardCornerRadius="20dp"
             app:cardElevation="1dp"
-            app:strokeWidth="1dp"
+            app:strokeWidth="0dp"
             app:strokeColor="?attr/colorOutlineVariant"
             app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
             android:layout_marginBottom="32dp">
@@ -84,7 +95,7 @@
             android:layout_height="56dp"
             android:text="@string/get_started"
             android:textSize="16sp"
-            app:cornerRadius="16dp"
+            app:cornerRadius="28dp"
             android:layout_marginBottom="16dp"
             android:fontFamily="@font/nunito" />
 

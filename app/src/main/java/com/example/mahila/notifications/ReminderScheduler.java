@@ -89,58 +89,27 @@ public class ReminderScheduler {
             }
         } catch (Exception ignored) {}
 
-        if (history.isEmpty()) return false;
-
-        CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(history, 28);
-        if (info.isEstimated && history.size() < 1) return false;
-
-        long latestMillis = history.get(0);
-        long estimatedNextPeriodMillis = latestMillis + (long) (info.averageCycleLength * 24L * 60 * 60 * 1000);
-        long reminderTimeMillis = estimatedNextPeriodMillis - (daysBefore * 24L * 60 * 60 * 1000);
-
-        if (reminderTimeMillis <= System.currentTimeMillis()) {
-            reminderTimeMillis = System.currentTimeMillis() + (10L * 60 * 1000); // fallback +10 mins
-        }
+        CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(history, 0);
+        if (!info.isEstimated) return false;
+        long reminderTimeMillis = info.estimatedNextPeriodStartMillis - (daysBefore * 24L * 60 * 60 * 1000);
+        if (reminderTimeMillis <= System.currentTimeMillis()) return false;
 
         String title = "Estimated Period Reminder";
-        String message = "Your next estimated period is starting on " + info.nextPeriodDate + " (Calendar Estimate).";
+        String message = "Your estimated period window is " + info.nextPeriodDate + ". This calendar estimate is uncertain.";
 
         int notifId = (userEmail.hashCode() & 0x7FFFFFFF) % 10000 + 100;
         return scheduleNotification(context, notifId, title, message, NotificationReceiver.CHANNEL_PERIOD, reminderTimeMillis);
     }
 
     public static boolean scheduleOvulationReminder(Context context, String userEmail) {
-        if (userEmail == null || userEmail.isEmpty()) return false;
+        cancelOvulationReminder(context, userEmail);
+        return false;
+    }
 
-        DatabaseHelper db = new DatabaseHelper(context);
-        List<Long> history = new ArrayList<>();
-        try (Cursor cursor = db.getPeriod(userEmail)) {
-            if (cursor != null && cursor.moveToFirst()) {
-                int col = cursor.getColumnIndex(DatabaseHelper.KEY_PERIOD_DATE);
-                do {
-                    if (col >= 0 && !cursor.isNull(col)) {
-                        long ts = cursor.getLong(col);
-                        if (ts > 0) history.add(ts);
-                    }
-                } while (cursor.moveToNext());
-            }
-        } catch (Exception ignored) {}
-
-        if (history.isEmpty()) return false;
-
-        CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(history, 28);
-        long latestMillis = history.get(0);
-        long estimatedOvulationMillis = latestMillis + (long) ((info.averageCycleLength - 14) * 24L * 60 * 60 * 1000);
-
-        if (estimatedOvulationMillis <= System.currentTimeMillis()) {
-            estimatedOvulationMillis = System.currentTimeMillis() + (30L * 60 * 1000); // fallback +30 mins
-        }
-
-        String title = "Estimated Ovulation Window";
-        String message = "Your estimated fertile/ovulation window is active (" + info.ovulationWindow + "). Calendar estimate only.";
-
+    private static void cancelOvulationReminder(Context context, String userEmail) {
+        if (userEmail == null || userEmail.isEmpty()) return;
         int notifId = (userEmail.hashCode() & 0x7FFFFFFF) % 10000 + 200;
-        return scheduleNotification(context, notifId, title, message, NotificationReceiver.CHANNEL_PERIOD, estimatedOvulationMillis);
+        cancelNotification(context, notifId);
     }
 
     public static void rescheduleAllOnBoot(Context context) {
@@ -148,7 +117,7 @@ public class ReminderScheduler {
         String userEmail = tm.getUserEmail();
         if (userEmail != null && !userEmail.isEmpty()) {
             schedulePeriodReminder(context, userEmail, 2);
-            scheduleOvulationReminder(context, userEmail);
+            cancelOvulationReminder(context, userEmail);
         }
     }
 }

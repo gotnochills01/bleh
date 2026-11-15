@@ -1,0 +1,11 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#30232A" />
+            <corners android:radius="22dp" />
+            <stroke android:width="1dp" android:color="#57414A" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_botanical_press_flower" android:width="88dp" android:height="100dp" android:gravity="top|end" android:right="4dp" android:top="0dp" />
+    <item android:drawable="@drawable/ic_botanical_sprig" android:width="58dp" android:height="70dp" android:gravity="bottom|start" android:left="0dp" android:bottom="0dp" />
+</layer-list>

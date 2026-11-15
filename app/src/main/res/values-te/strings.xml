@@ -31,7 +31,7 @@
     <string name="title_health_insights">ఆరోగ్య అవగాహన</string>
     <string name="title_reminders">రాబోయే రిమైండర్‌లు</string>
     <string name="title_ai_suggestions">AI సలహాలు</string>
-    <string name="ai_disclaimer">AI అసిస్టెంట్ విద్యా సమాచారాన్ని మాత్రమే అందిస్తుంది. వైద్యుడిని సంప్రదించండి.</string>
+    <string name="ai_disclaimer">AI సహాయకుడు సాధారణ విద్యా సమాచారాన్ని మాత్రమే అందిస్తుంది, నిర్ధారణ చేయదు. సమాధానాల కోసం మీ సందేశాలు Google Geminiకి పంపబడతాయి; గుర్తించగల వివరాలను పంచుకోవద్దు. వైద్య సంరక్షణ కోసం వైద్యుడిని సంప్రదించండి.</string>
     <string name="language_english">English</string>
     <string name="language_kannada">ಕನ್ನಡ</string>
     <string name="language_hindi">हिन्दी</string>

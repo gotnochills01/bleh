@@ -63,7 +63,7 @@ public class NotificationReceiver extends BroadcastReceiver {
                         "Cycle & Period Reminders",
                         NotificationManager.IMPORTANCE_HIGH
                 );
-                periodChannel.setDescription("Notifications for estimated period starts and fertile windows.");
+                periodChannel.setDescription("Notifications for uncertain, history-based period-start estimates.");
 
                 NotificationChannel medsChannel = new NotificationChannel(
                         CHANNEL_MEDS,

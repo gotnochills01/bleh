@@ -26,6 +26,7 @@ public class ContactService {
 
         return contactRepository.findByUserIdOrderByIsFavoriteDescContactNameAsc(user.getId())
                 .stream()
+                .filter(c -> !Boolean.TRUE.equals(c.getIsDeleted()))
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
     }
@@ -34,13 +35,16 @@ public class ContactService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Contact contact = Contact.builder()
-                .user(user)
-                .contactName(dto.getContactName())
-                .phoneNumber(dto.getPhoneNumber())
-                .category(dto.getCategory() != null ? dto.getCategory() : "OTHER")
-                .isFavorite(dto.getIsFavorite() != null ? dto.getIsFavorite() : false)
-                .build();
+        Contact contact = dto.getClientRecordId() == null ? null : contactRepository.findByUserIdAndClientRecordId(user.getId(), dto.getClientRecordId()).orElse(null);
+        if (contact == null && dto.getClientRecordId() != null && dto.getPhoneNumber() != null) contact = contactRepository.findFirstByUserIdAndPhoneNumberOrderByIdAsc(user.getId(), dto.getPhoneNumber()).orElse(null);
+        if (contact == null && dto.getId() != null) contact = getOwned(user.getId(), dto.getId());
+        if (contact == null) contact = Contact.builder().user(user).clientRecordId(dto.getClientRecordId()).build();
+        if (Boolean.TRUE.equals(contact.getIsDeleted())) return mapToDTO(contact);
+        if (dto.getContactName() != null) contact.setContactName(dto.getContactName());
+        if (dto.getPhoneNumber() != null) contact.setPhoneNumber(dto.getPhoneNumber());
+        if (dto.getClientRecordId() != null) contact.setClientRecordId(dto.getClientRecordId());
+        if (dto.getCategory() != null) contact.setCategory(dto.getCategory());
+        if (dto.getIsFavorite() != null) contact.setIsFavorite(dto.getIsFavorite());
 
         contact = contactRepository.save(contact);
         return mapToDTO(contact);
@@ -50,14 +54,18 @@ public class ContactService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Contact contact = contactRepository.findById(contactId)
-                .orElseThrow(() -> new RuntimeException("Contact not found"));
+        Contact contact = getOwned(user.getId(), contactId); contact.setIsDeleted(true); contactRepository.save(contact);
+    }
 
-        if (!contact.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("Unauthorized delete attempt!");
-        }
-
-        contactRepository.delete(contact);
+    public ContactDTO updateContact(String email, Long id, ContactDTO dto) { dto.setId(id); return saveContact(email, dto); }
+    public void deleteContactByClientKey(String email, String key) {
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+        contactRepository.findByUserIdAndClientRecordId(user.getId(), key).ifPresent(c -> { c.setIsDeleted(true); contactRepository.save(c); });
+    }
+    private Contact getOwned(Long userId, Long id) {
+        Contact c = contactRepository.findById(id).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Contact not found"));
+        if (!c.getUser().getId().equals(userId)) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Contact not found");
+        return c;
     }
 
     private ContactDTO mapToDTO(Contact c) {
@@ -67,6 +75,7 @@ public class ContactService {
                 .phoneNumber(c.getPhoneNumber())
                 .category(c.getCategory())
                 .isFavorite(c.getIsFavorite())
+                .clientRecordId(c.getClientRecordId())
                 .build();
     }
 }

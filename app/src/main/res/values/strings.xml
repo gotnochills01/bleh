@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Mahila</string>
+    <string name="brand_tagline">Your health, your rhythm.</string>
     <string name="nav_home">Home</string>
     <string name="nav_tracker">Tracker</string>
     <string name="nav_assistance">Assistance</string>
@@ -31,7 +32,7 @@
     <string name="title_health_insights">Health Insights</string>
     <string name="title_reminders">Upcoming Reminders</string>
     <string name="title_ai_suggestions">AI Wellness Suggestions</string>
-    <string name="ai_disclaimer">AI Assistant provides educational information only and does not provide medical diagnosis. Consult a qualified doctor.</string>
+    <string name="ai_disclaimer">AI Women’s Health Assistant provides general health information, not a medical diagnosis. Messages are sent to Google Gemini to generate replies; avoid sharing identifying details. Consult a qualified doctor for care.</string>
 
     <string name="language_english">English</string>
     <string name="language_kannada">ಕನ್ನಡ</string>
@@ -94,7 +95,7 @@ Version 2.0 (Material Design 3)</string>
     <string name="contact_deleted">Contact deleted</string>
     <string name="contact_delete_failed">Unable to delete contact</string>
     <string name="health_tips_title">Health Tips</string>
-    <string name="ai_assistant_title">AI Health Assistant</string>
+    <string name="ai_assistant_title">AI Women’s Health Assistant</string>
     <string name="health_quiz_title">Health Quiz</string>
     <string name="profile_edit">Edit Profile</string>
     <string name="profile_default_name">Lia</string>
@@ -144,7 +145,8 @@ Version 2.0 (Material Design 3)</string>
     <string name="thinking">Thinking…</string>
     <string name="send">Send</string>
     <string name="please_enter_prompt">Please enter a question or prompt</string>
-    <string name="ai_fallback_notice">AI service unavailable. This is a local educational fallback, not a Gemini-generated answer.</string>
+    <string name="ai_fallback_notice">AI service is unavailable. Please try again later.</string>
+    <string name="ai_invalid_response">The AI service returned an invalid response. Please try again later.</string>
     <string name="language_selection_required">Select a language</string>
     <string name="sign_up">Sign Up</string>
     <string name="guest_mode_required_period">Guest Mode: Please log in to select period date.</string>
@@ -167,12 +169,12 @@ Version 2.0 (Material Design 3)</string>
     <string name="location_request_failed">Unable to fetch location: %1$s</string>
     <string name="location_request_failed_toast">Location request failed. Try again in a moment.</string>
 
-    <string name="landing_badge" translatable="false">✨ Your Personal Health Companion</string>
+    <string name="landing_badge" translatable="false">Your Personal Health Companion</string>
     <string name="landing_hero_desc" translatable="false">Hero Illustration</string>
     <string name="landing_subtitle" translatable="false">Comprehensive cycle tracking, AI-powered wellness insights, secure medical assistance, and 24/7 care tailored for your health journey.</string>
-    <string name="chip_cycle_tracker" translatable="false">🌸 Cycle Tracker</string>
-    <string name="chip_ai_assistant" translatable="false">🤖 AI Assistant</string>
-    <string name="chip_private" translatable="false">🔒 100% Private</string>
+    <string name="chip_cycle_tracker" translatable="false">Cycle Tracker</string>
+    <string name="chip_ai_assistant" translatable="false">AI Assistant</string>
+    <string name="chip_private" translatable="false">100% Private</string>
     <string name="landing_get_started" translatable="false">Get Started</string>
     <string name="tv_login_prompt" translatable="false">Already have an account? Log In</string>
 </resources>
