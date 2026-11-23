@@ -57,7 +57,10 @@ public class TrackerFragment extends Fragment {
         containerPeriodHistory = root.findViewById(R.id.container_period_history);
 
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-        if (etPeriodDate != null) etPeriodDate.setText(today);
+        if (etPeriodDate != null) {
+            etPeriodDate.setText(today);
+            etPeriodDate.setOnClickListener(v -> showDatePicker());
+        }
 
         if (sliderPainScale != null && tvPainLabel != null) {
             sliderPainScale.addOnChangeListener((slider, value, fromUser) ->
@@ -176,6 +179,48 @@ public class TrackerFragment extends Fragment {
         }
     }
 
+    private void showDatePicker() {
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        try {
+            String currentText = etPeriodDate != null && etPeriodDate.getText() != null ? etPeriodDate.getText().toString().trim() : "";
+            if (!currentText.isEmpty()) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+                Date parsed = sdf.parse(currentText);
+                if (parsed != null) calendar.setTime(parsed);
+            }
+        } catch (Exception ignored) {}
+
+        android.app.DatePickerDialog dialog = new android.app.DatePickerDialog(
+                requireContext(),
+                (view, year, month, dayOfMonth) -> {
+                    java.util.Calendar selected = java.util.Calendar.getInstance();
+                    selected.set(year, month, dayOfMonth, 0, 0, 0);
+                    selected.set(java.util.Calendar.MILLISECOND, 0);
+
+                    java.util.Calendar endOfToday = java.util.Calendar.getInstance();
+                    endOfToday.set(java.util.Calendar.HOUR_OF_DAY, 23);
+                    endOfToday.set(java.util.Calendar.MINUTE, 59);
+                    endOfToday.set(java.util.Calendar.SECOND, 59);
+                    endOfToday.set(java.util.Calendar.MILLISECOND, 999);
+
+                    if (selected.after(endOfToday)) {
+                        Toast.makeText(requireContext(), "Future dates cannot be selected. Please choose today or an earlier date.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+
+                    String formatted = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(selected.getTime());
+                    if (etPeriodDate != null) {
+                        etPeriodDate.setText(formatted);
+                    }
+                },
+                calendar.get(java.util.Calendar.YEAR),
+                calendar.get(java.util.Calendar.MONTH),
+                calendar.get(java.util.Calendar.DAY_OF_MONTH)
+        );
+        dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
+        dialog.show();
+    }
+
     private void savePeriod() {
         String dateStr = etPeriodDate != null ? etPeriodDate.getText().toString().trim() : "";
         String flow = getSelectedFlowLevel();
@@ -185,9 +230,32 @@ public class TrackerFragment extends Fragment {
         long periodMillis = System.currentTimeMillis();
         try {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+            sdf.setLenient(false);
             Date d = sdf.parse(dateStr);
-            if (d != null) periodMillis = d.getTime();
-        } catch (Exception ignored) {}
+            if (d != null) {
+                java.util.Calendar selected = java.util.Calendar.getInstance();
+                selected.setTime(d);
+                selected.set(java.util.Calendar.HOUR_OF_DAY, 0);
+                selected.set(java.util.Calendar.MINUTE, 0);
+                selected.set(java.util.Calendar.SECOND, 0);
+                selected.set(java.util.Calendar.MILLISECOND, 0);
+
+                java.util.Calendar endOfToday = java.util.Calendar.getInstance();
+                endOfToday.set(java.util.Calendar.HOUR_OF_DAY, 23);
+                endOfToday.set(java.util.Calendar.MINUTE, 59);
+                endOfToday.set(java.util.Calendar.SECOND, 59);
+                endOfToday.set(java.util.Calendar.MILLISECOND, 999);
+
+                if (selected.after(endOfToday)) {
+                    Toast.makeText(requireContext(), "Future dates cannot be selected. Please choose today or an earlier date.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                periodMillis = d.getTime();
+            }
+        } catch (Exception e) {
+            Toast.makeText(requireContext(), "Future dates cannot be selected. Please choose today or an earlier date.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         if (email != null && !email.isEmpty()) {
             dbHelper.savePeriod(email, periodMillis, flow, pain, false);

@@ -107,13 +107,18 @@ public class PeriodTrackerActivity extends AppCompatActivity {
                     selected.set(Calendar.SECOND, 0);
                     selected.set(Calendar.MILLISECOND, 0);
 
-                    Calendar today = startOfToday();
-                    if (selected.after(today)) {
-                        Toast.makeText(this, "Please choose today or an earlier date.", Toast.LENGTH_SHORT).show();
+                    Calendar endOfToday = Calendar.getInstance();
+                    endOfToday.set(Calendar.HOUR_OF_DAY, 23);
+                    endOfToday.set(Calendar.MINUTE, 59);
+                    endOfToday.set(Calendar.SECOND, 59);
+                    endOfToday.set(Calendar.MILLISECOND, 999);
+
+                    if (selected.after(endOfToday)) {
+                        Toast.makeText(this, "Future dates cannot be selected. Please choose today or an earlier date.", Toast.LENGTH_SHORT).show();
                         return;
                     }
 
-                    Calendar oldestAllowed = (Calendar) today.clone();
+                    Calendar oldestAllowed = (Calendar) startOfToday().clone();
                     oldestAllowed.add(Calendar.YEAR, -2);
                     if (selected.before(oldestAllowed)) {
                         Toast.makeText(this, "Please choose a date within the last 2 years.", Toast.LENGTH_SHORT).show();

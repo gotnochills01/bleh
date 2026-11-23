@@ -1,116 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Legacy Color Tokens (Retained for backward compatibility) -->
-    <color name="primary">#3B1F2B</color>
-    <color name="primary_dark">#2B141E</color>
-    <color name="secondary">#D87093</color>
-    <color name="accent">#7DA183</color>
-    <color name="background">#FFFDF9</color>
+    <!-- Legacy Color Tokens (Updated for Teal & Mint Theme) -->
+    <color name="primary">#006A6A</color>
+    <color name="primary_dark">#004F4F</color>
+    <color name="secondary">#26A69A</color>
+    <color name="accent">#4DB6AC</color>
+    <color name="background">#F4FAFA</color>
     <color name="card_background">#FFFFFF</color>
-    <color name="text_primary">#3B1F2B</color>
-    <color name="text_secondary">#6E5A63</color>
-    <color name="success">#7DA183</color>
+    <color name="text_primary">#0E1D1D</color>
+    <color name="text_secondary">#3F4948</color>
+    <color name="success">#2E7D32</color>
     <color name="warning">#E6A15C</color>
     <color name="error">#BA1A1A</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
     <!-- Named Design Tokens for Nutrition & Modern UI -->
-    <color name="bg_warm_ivory">#FFFDF9</color>
-    <color name="deep_plum">#3B1F2B</color>
-    <color name="muted_rose">#D87093</color>
-    <color name="sage_green">#7DA183</color>
-    <color name="warm_sand">#F5EBE6</color>
-    <color name="text_body">#3B1F2B</color>
+    <color name="bg_warm_ivory">#F4FAFA</color>
+    <color name="deep_plum">#006A6A</color>
+    <color name="muted_rose">#26A69A</color>
+    <color name="sage_green">#4DB6AC</color>
+    <color name="warm_sand">#E9F0F0</color>
+    <color name="text_body">#0E1D1D</color>
 
-    <!-- Mahila Approved Women's Health Color System (Light) -->
-    <!-- Canvas & Background: Warm Ivory -->
-    <color name="md_theme_light_background">#FFFDF9</color>
-    <color name="md_theme_light_onBackground">#3B1F2B</color>
-    <color name="md_theme_light_surface">#FFFDF9</color>
-    <color name="md_theme_light_onSurface">#3B1F2B</color>
+    <!-- Teal & Mint Approved Color System (Light) -->
+    <!-- Canvas & Background -->
+    <color name="md_theme_light_background">#F4FAFA</color>
+    <color name="md_theme_light_onBackground">#0E1D1D</color>
+    <color name="md_theme_light_surface">#F4FAFA</color>
+    <color name="md_theme_light_onSurface">#0E1D1D</color>
 
-    <!-- Primary Brand: Deep Plum -->
-    <color name="md_theme_light_primary">#3B1F2B</color>
+    <!-- Primary Brand: Deep Teal -->
+    <color name="md_theme_light_primary">#006A6A</color>
     <color name="md_theme_light_onPrimary">#FFFFFF</color>
-    <color name="md_theme_light_primaryContainer">#F3E8EC</color>
-    <color name="md_theme_light_onPrimaryContainer">#3B1F2B</color>
+    <color name="md_theme_light_primaryContainer">#E0F2F1</color>
+    <color name="md_theme_light_onPrimaryContainer">#002020</color>
 
-    <!-- Secondary Accent: Soft Muted Rose -->
-    <color name="md_theme_light_secondary">#D87093</color>
+    <!-- Secondary Accent: Mint Green -->
+    <color name="md_theme_light_secondary">#26A69A</color>
     <color name="md_theme_light_onSecondary">#FFFFFF</color>
-    <color name="md_theme_light_secondaryContainer">#FADEE7</color>
-    <color name="md_theme_light_onSecondaryContainer">#5E1E34</color>
+    <color name="md_theme_light_secondaryContainer">#E8F5E9</color>
+    <color name="md_theme_light_onSecondaryContainer">#003737</color>
 
-    <!-- Tertiary Accent: Sage Green -->
-    <color name="md_theme_light_tertiary">#7DA183</color>
+    <!-- Tertiary Accent: Slate Teal -->
+    <color name="md_theme_light_tertiary">#4DB6AC</color>
     <color name="md_theme_light_onTertiary">#FFFFFF</color>
-    <color name="md_theme_light_tertiaryContainer">#E4EFE6</color>
-    <color name="md_theme_light_onTertiaryContainer">#253D2A</color>
+    <color name="md_theme_light_tertiaryContainer">#B2DFDB</color>
+    <color name="md_theme_light_onTertiaryContainer">#004D40</color>
 
     <color name="md_theme_light_error">#BA1A1A</color>
     <color name="md_theme_light_onError">#FFFFFF</color>
     <color name="md_theme_light_errorContainer">#FFDAD6</color>
     <color name="md_theme_light_onErrorContainer">#410002</color>
 
-    <!-- M3 Surface Containers: Warm Sand -->
+    <!-- M3 Surface Containers -->
     <color name="md_theme_light_surfaceContainerLowest">#FFFFFF</color>
-    <color name="md_theme_light_surfaceContainerLow">#FBF5F1</color>
-    <color name="md_theme_light_surfaceContainer">#F5EBE6</color>
-    <color name="md_theme_light_surfaceContainerHigh">#EFE1D9</color>
-    <color name="md_theme_light_surfaceContainerHighest">#E6D6CC</color>
+    <color name="md_theme_light_surfaceContainerLow">#EFF5F5</color>
+    <color name="md_theme_light_surfaceContainer">#E9F0F0</color>
+    <color name="md_theme_light_surfaceContainerHigh">#E3EAEA</color>
+    <color name="md_theme_light_surfaceContainerHighest">#DDE4E4</color>
 
-    <color name="md_theme_light_surfaceVariant">#EFE1D9</color>
-    <color name="md_theme_light_onSurfaceVariant">#6E5A63</color>
-    <color name="md_theme_light_outline">#9E8892</color>
-    <color name="md_theme_light_outlineVariant">#DCD0D5</color>
-    <color name="bottom_nav_tint">#3B1F2B</color>
+    <color name="md_theme_light_surfaceVariant">#DAE5E4</color>
+    <color name="md_theme_light_onSurfaceVariant">#3F4948</color>
+    <color name="md_theme_light_outline">#6F7979</color>
+    <color name="md_theme_light_outlineVariant">#BEC8C7</color>
+    <color name="bottom_nav_tint">#006A6A</color>
 
-    <!-- Mahila Color System (Dark) -->
-    <color name="md_theme_dark_background">#1E1519</color>
-    <color name="md_theme_dark_onBackground">#F5EBE6</color>
-    <color name="md_theme_dark_surface">#1E1519</color>
-    <color name="md_theme_dark_onSurface">#F5EBE6</color>
+    <!-- Teal & Mint Color System (Dark) -->
+    <color name="md_theme_dark_background">#0E1515</color>
+    <color name="md_theme_dark_onBackground">#DEE4E3</color>
+    <color name="md_theme_dark_surface">#0E1515</color>
+    <color name="md_theme_dark_onSurface">#DEE4E3</color>
 
-    <color name="md_theme_dark_primary">#E8A0BF</color>
-    <color name="md_theme_dark_onPrimary">#3B1F2B</color>
-    <color name="md_theme_dark_primaryContainer">#51303E</color>
-    <color name="md_theme_dark_onPrimaryContainer">#F3E8EC</color>
+    <color name="md_theme_dark_primary">#4CF3F3</color>
+    <color name="md_theme_dark_onPrimary">#003737</color>
+    <color name="md_theme_dark_primaryContainer">#004F4F</color>
+    <color name="md_theme_dark_onPrimaryContainer">#6FF6F6</color>
 
-    <color name="md_theme_dark_secondary">#E8A0BF</color>
-    <color name="md_theme_dark_onSecondary">#5E1E34</color>
-    <color name="md_theme_dark_secondaryContainer">#7A2F49</color>
-    <color name="md_theme_dark_onSecondaryContainer">#FADEE7</color>
+    <color name="md_theme_dark_secondary">#80CBC4</color>
+    <color name="md_theme_dark_onSecondary">#003737</color>
+    <color name="md_theme_dark_secondaryContainer">#004D40</color>
+    <color name="md_theme_dark_onSecondaryContainer">#E0F2F1</color>
 
-    <color name="md_theme_dark_tertiary">#A1C4A7</color>
-    <color name="md_theme_dark_onTertiary">#253D2A</color>
-    <color name="md_theme_dark_tertiaryContainer">#3D5B42</color>
-    <color name="md_theme_dark_onTertiaryContainer">#E4EFE6</color>
+    <color name="md_theme_dark_tertiary">#A7F3D0</color>
+    <color name="md_theme_dark_onTertiary">#064E3B</color>
+    <color name="md_theme_dark_tertiaryContainer">#047857</color>
+    <color name="md_theme_dark_onTertiaryContainer">#D1FAE5</color>
 
     <color name="md_theme_dark_error">#FFB4AB</color>
     <color name="md_theme_dark_onError">#690005</color>
     <color name="md_theme_dark_errorContainer">#93000A</color>
     <color name="md_theme_dark_onErrorContainer">#FFDAD6</color>
 
-    <color name="md_theme_dark_surfaceContainerLowest">#150E11</color>
-    <color name="md_theme_dark_surfaceContainerLow">#241B20</color>
-    <color name="md_theme_dark_surfaceContainer">#292025</color>
-    <color name="md_theme_dark_surfaceContainerHigh">#342A30</color>
-    <color name="md_theme_dark_surfaceContainerHighest">#3F343B</color>
+    <color name="md_theme_dark_surfaceContainerLowest">#090F0F</color>
+    <color name="md_theme_dark_surfaceContainerLow">#161D1D</color>
+    <color name="md_theme_dark_surfaceContainer">#1A2121</color>
+    <color name="md_theme_dark_surfaceContainerHigh">#252B2B</color>
+    <color name="md_theme_dark_surfaceContainerHighest">#303636</color>
 
-    <color name="md_theme_dark_surfaceVariant">#4D3F46</color>
-    <color name="md_theme_dark_onSurfaceVariant">#DCD0D5</color>
-    <color name="md_theme_dark_outline">#A3929A</color>
-    <color name="md_theme_dark_outlineVariant">#4D3F46</color>
+    <color name="md_theme_dark_surfaceVariant">#3F4948</color>
+    <color name="md_theme_dark_onSurfaceVariant">#BEC8C7</color>
+    <color name="md_theme_dark_outline">#889392</color>
+    <color name="md_theme_dark_outlineVariant">#3F4948</color>
 
     <!-- Specific Cycle Phase Accents -->
-    <color name="cycle_menstrual_pink">#D87093</color>
-    <color name="cycle_follicular_sage">#7DA183</color>
-    <color name="cycle_ovulatory_amber">#E6A15C</color>
-    <color name="cycle_luteal_plum">#6A3B52</color>
-    <color name="badge_fertile">#7DA183</color>
-    <color name="chat_user_bubble">#F3E8EC</color>
-    <color name="chat_ai_bubble">#E4EFE6</color>
+    <color name="cycle_menstrual_pink">#00897B</color>
+    <color name="cycle_follicular_sage">#26A69A</color>
+    <color name="cycle_ovulatory_amber">#4DB6AC</color>
+    <color name="cycle_luteal_plum">#004D40</color>
+    <color name="badge_fertile">#26A69A</color>
+    <color name="chat_user_bubble">#E0F2F1</color>
+    <color name="chat_ai_bubble">#E8F5E9</color>
 
 </resources>

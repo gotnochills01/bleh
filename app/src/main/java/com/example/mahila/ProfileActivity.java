@@ -81,6 +81,17 @@ public class ProfileActivity extends BaseActivity {
                         selected.set(Calendar.SECOND, 0);
                         selected.set(Calendar.MILLISECOND, 0);
 
+                        Calendar endOfToday = Calendar.getInstance();
+                        endOfToday.set(Calendar.HOUR_OF_DAY, 23);
+                        endOfToday.set(Calendar.MINUTE, 59);
+                        endOfToday.set(Calendar.SECOND, 59);
+                        endOfToday.set(Calendar.MILLISECOND, 999);
+
+                        if (selected.after(endOfToday)) {
+                            Toast.makeText(this, "Future dates cannot be selected. Please choose today or an earlier date.", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
                         dbHelper.savePeriod(currentEmail, selected.getTimeInMillis());
                         loadProfileData();
                     },
@@ -88,6 +99,7 @@ public class ProfileActivity extends BaseActivity {
                     calendar.get(Calendar.MONTH),
                     calendar.get(Calendar.DAY_OF_MONTH)
             );
+            picker.getDatePicker().setMaxDate(System.currentTimeMillis());
             picker.show();
         });
     }
