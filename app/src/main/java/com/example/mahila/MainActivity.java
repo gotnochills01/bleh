@@ -40,6 +40,12 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
     private TokenManager tokenManager;
     private AppPreferences appPreferences;
 
+    @Override protected void onResume() {
+        super.onResume();
+        com.example.mahila.notifications.NotificationHistorySync.flush(this, () -> { });
+        com.example.mahila.notifications.ReminderScheduler.syncRemoteReminders(this);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,11 +65,27 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
 
         // Edge-to-edge window insets
         View mainCoordinator = findViewById(R.id.main_coordinator);
+        View fragmentContainer = findViewById(R.id.fragment_container);
         if (mainCoordinator != null) {
             ViewCompat.setOnApplyWindowInsetsListener(mainCoordinator, (v, insets) -> {
                 Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
                 toolbar.setPadding(0, systemBars.top, 0, 0);
                 bottomNav.setPadding(0, 0, 0, systemBars.bottom);
+                // Keep scrollable tab content above the full measured navigation bar,
+                // including its system-bar inset on gesture-navigation devices.
+                bottomNav.post(() -> {
+                    int navigationHeight = bottomNav.getHeight();
+                    if (navigationHeight <= 0 || fragmentContainer == null) return;
+                    android.view.ViewGroup.LayoutParams rawParams = fragmentContainer.getLayoutParams();
+                    if (rawParams instanceof android.view.ViewGroup.MarginLayoutParams) {
+                        android.view.ViewGroup.MarginLayoutParams params =
+                                (android.view.ViewGroup.MarginLayoutParams) rawParams;
+                        if (params.bottomMargin != navigationHeight) {
+                            params.bottomMargin = navigationHeight;
+                            fragmentContainer.setLayoutParams(params);
+                        }
+                    }
+                });
                 return insets;
             });
         }
@@ -74,11 +96,15 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         // Setup Drawer Header Info
         View headerView = navigationView.getHeaderView(0);
         if (headerView != null) {
+            TextView tvTitle = headerView.findViewById(R.id.tv_drawer_app_title);
             TextView tvName = headerView.findViewById(R.id.tv_drawer_user_name);
             TextView tvEmail = headerView.findViewById(R.id.tv_drawer_user_email);
+            // The header keeps its light gradient in both themes; enforce matching dark text at runtime.
+            if (tvTitle != null) tvTitle.setTextColor(ContextCompat.getColor(this, R.color.drawer_header_text));
             if (tvName != null) {
                 String userName = tokenManager.getUserName();
                 tvName.setText(userName != null && !userName.isEmpty() ? userName : getString(R.string.mahila_user_default));
+                tvName.setTextColor(ContextCompat.getColor(this, R.color.drawer_header_text));
             }
             if (tvEmail != null) {
                 String userEmail = tokenManager.getUserEmail();
@@ -86,6 +112,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
                     userEmail = appPreferences.getCurrentUserEmail();
                 }
                 tvEmail.setText(userEmail != null && !userEmail.isEmpty() ? userEmail : getString(R.string.guest_mode_label));
+                tvEmail.setTextColor(ContextCompat.getColor(this, R.color.drawer_header_secondary));
             }
         }
 
@@ -169,6 +196,9 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
         } else if (id == R.id.drawer_nutrition) {
             navigationView.setCheckedItem(id);
             startActivity(new Intent(this, NutritionActivity.class));
+        } else if (id == R.id.drawer_health_tips) {
+            navigationView.setCheckedItem(id);
+            startActivity(new Intent(this, HealthTipsActivity.class));
         } else if (id == R.id.drawer_settings || id == R.id.drawer_language) {
             navigationView.setCheckedItem(id == R.id.drawer_settings ? R.id.drawer_settings : R.id.drawer_language);
             startActivity(new Intent(this, SettingsActivity.class));
@@ -177,7 +207,7 @@ public class MainActivity extends BaseActivity implements NavigationView.OnNavig
             startActivity(new Intent(this, EmergencyContactsActivity.class));
         } else if (id == R.id.drawer_notifications) {
             navigationView.setCheckedItem(id);
-            Toast.makeText(this, getString(R.string.drawer_notifications_active), Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, NotificationHistoryActivity.class));
         } else if (id == R.id.drawer_privacy) {
             navigationView.setCheckedItem(id);
             new AlertDialog.Builder(this)

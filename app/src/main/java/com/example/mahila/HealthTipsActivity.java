@@ -16,9 +16,53 @@ import com.google.android.material.appbar.MaterialToolbar;
 public class HealthTipsActivity extends AppCompatActivity {
 
     private AppPreferences preferences;
-    private TextView hydratedTitle;
-    private TextView movementTitle;
-    private TextView restTitle;
+
+    private final String[] tipTitles = {
+        "Stay hydrated",
+        "Gentle movement",
+        "Rest when you need it",
+        "Period hygiene",
+        "Balanced nutrition & iron",
+        "Managing cramps safely",
+        "Tracking periods & symptoms",
+        "Emotional wellbeing",
+        "When to seek medical advice",
+        "Warmth & relaxation",
+        "Skin & self-care",
+        "Consistent sleep schedule"
+    };
+
+    private final int[] cardIds = {
+        R.id.card_tip_hydrated,
+        R.id.card_tip_movement,
+        R.id.card_tip_rest,
+        R.id.card_tip_hygiene,
+        R.id.card_tip_nutrition,
+        R.id.card_tip_cramps,
+        R.id.card_tip_tracking,
+        R.id.card_tip_emotional,
+        R.id.card_tip_medical,
+        R.id.card_tip_warmth,
+        R.id.card_tip_skincare,
+        R.id.card_tip_sleep
+    };
+
+    private final int[] titleIds = {
+        R.id.text_tip_hydrated_title,
+        R.id.text_tip_movement_title,
+        R.id.text_tip_rest_title,
+        R.id.text_tip_hygiene_title,
+        R.id.text_tip_nutrition_title,
+        R.id.text_tip_cramps_title,
+        R.id.text_tip_tracking_title,
+        R.id.text_tip_emotional_title,
+        R.id.text_tip_medical_title,
+        R.id.text_tip_warmth_title,
+        R.id.text_tip_skincare_title,
+        R.id.text_tip_sleep_title
+    };
+
+    private final TextView[] titleViews = new TextView[12];
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,13 +86,15 @@ public class HealthTipsActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         preferences = new AppPreferences(this);
-        hydratedTitle = findViewById(R.id.text_tip_hydrated_title);
-        movementTitle = findViewById(R.id.text_tip_movement_title);
-        restTitle = findViewById(R.id.text_tip_rest_title);
 
-        findViewById(R.id.card_tip_hydrated).setOnClickListener(v -> saveTip("Stay hydrated"));
-        findViewById(R.id.card_tip_movement).setOnClickListener(v -> saveTip("Gentle movement"));
-        findViewById(R.id.card_tip_rest).setOnClickListener(v -> saveTip("Rest when you need it"));
+        for (int i = 0; i < 12; i++) {
+            final int index = i;
+            titleViews[i] = findViewById(titleIds[i]);
+            View card = findViewById(cardIds[i]);
+            if (card != null) {
+                card.setOnClickListener(v -> saveTip(tipTitles[index]));
+            }
+        }
 
         showLastOpenedTip();
     }
@@ -73,9 +119,11 @@ public class HealthTipsActivity extends AppCompatActivity {
     private void showLastOpenedTip() {
         String userEmail = preferences.getCurrentUserEmail();
         String lastTip = preferences.getLastHealthTip(userEmail);
-        hydratedTitle.setText(labelFor("Stay hydrated", lastTip));
-        movementTitle.setText(labelFor("Gentle movement", lastTip));
-        restTitle.setText(labelFor("Rest when you need it", lastTip));
+        for (int i = 0; i < 12; i++) {
+            if (titleViews[i] != null) {
+                titleViews[i].setText(labelFor(tipTitles[i], lastTip));
+            }
+        }
     }
 
     private String labelFor(String title, String lastTip) {
@@ -85,4 +133,3 @@ public class HealthTipsActivity extends AppCompatActivity {
         return title;
     }
 }
-

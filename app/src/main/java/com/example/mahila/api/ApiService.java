@@ -12,9 +12,15 @@ public class ApiService {
     public static final String CONTACTS = "api/v1/contacts";
     public static final String APPOINTMENTS = "api/v1/appointments";
     public static final String REMINDERS = "api/v1/reminders";
+    public static final String MEDICATIONS = "api/v1/medications";
+    public static final String NOTIFICATIONS = "api/v1/notifications";
     public static final String NUTRITION = "api/nutrition";
     public static final String ANALYTICS = "api/v1/analytics";
     public static final String AI_CHAT = "api/v1/ai/chat";
     public static final String QUIZZES = "api/v1/awareness/quizzes";
+    public static final String QUIZ_SUBMIT = "api/v1/awareness/quizzes/submit";
+    public static final String QUIZ_HISTORY = "api/v1/awareness/quizzes/history";
+    public static final String QUIZ_ANSWERS = "api/v1/awareness/quizzes/history/";
+    public static final String CHECKLIST = "api/v1/checklist";
     public static final String MIGRATION_SYNC = "api/v1/migration/sync";
 }

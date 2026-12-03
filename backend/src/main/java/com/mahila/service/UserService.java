@@ -8,6 +8,7 @@ import com.mahila.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Base64;
 
 @Service
 public class UserService {
@@ -23,7 +24,7 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         HealthProfile profile = healthProfileRepository.findByUserId(user.getId())
-                .orElseGet(() -> HealthProfile.builder().user(user).age(25).build());
+                .orElseGet(() -> HealthProfile.builder().user(user).build());
 
         return mapToDTO(user, profile);
     }
@@ -37,6 +38,12 @@ public class UserService {
             user.setName(dto.getName());
             userRepository.save(user);
         }
+        if (dto.getPhoneNumber() != null && !dto.getPhoneNumber().isBlank()) user.setPhoneNumber(dto.getPhoneNumber().trim());
+        if (dto.getProfilePhotoBase64() != null && !dto.getProfilePhotoBase64().isBlank()) {
+            try { user.setProfilePhoto(Base64.getDecoder().decode(dto.getProfilePhotoBase64())); }
+            catch (IllegalArgumentException e) { throw new IllegalArgumentException("Profile photo must be valid Base64 data"); }
+        }
+        userRepository.save(user);
 
         HealthProfile profile = healthProfileRepository.findByUserId(user.getId())
                 .orElseGet(() -> HealthProfile.builder().user(user).build());
@@ -48,6 +55,7 @@ public class UserService {
         if (dto.getBloodGroup() != null) profile.setBloodGroup(dto.getBloodGroup());
         if (dto.getCity() != null) profile.setCity(dto.getCity());
         if (dto.getEmergencyMedicalNotes() != null) profile.setEmergencyMedicalNotes(dto.getEmergencyMedicalNotes());
+        if (dto.getDiagnosedConditions() != null) profile.setDiagnosedConditions(dto.getDiagnosedConditions());
         if (dto.getAverageCycleLength() != null) profile.setAverageCycleLength(dto.getAverageCycleLength());
         if (dto.getAveragePeriodLength() != null) profile.setAveragePeriodLength(dto.getAveragePeriodLength());
         if (dto.getPreferredLanguage() != null) profile.setPreferredLanguage(dto.getPreferredLanguage());
@@ -62,6 +70,8 @@ public class UserService {
                 .userId(user.getId())
                 .name(user.getName())
                 .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .profilePhotoBase64(user.getProfilePhoto() == null ? null : Base64.getEncoder().encodeToString(user.getProfilePhoto()))
                 .age(profile.getAge())
                 .dateOfBirth(profile.getDateOfBirth())
                 .weightKg(profile.getWeightKg())
@@ -69,6 +79,7 @@ public class UserService {
                 .bloodGroup(profile.getBloodGroup())
                 .city(profile.getCity())
                 .emergencyMedicalNotes(profile.getEmergencyMedicalNotes())
+                .diagnosedConditions(profile.getDiagnosedConditions())
                 .averageCycleLength(profile.getAverageCycleLength())
                 .averagePeriodLength(profile.getAveragePeriodLength())
                 .preferredLanguage(profile.getPreferredLanguage())

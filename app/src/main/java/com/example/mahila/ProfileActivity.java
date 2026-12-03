@@ -249,21 +249,27 @@ public class ProfileActivity extends BaseActivity {
                 int nameIndex = userCursor.getColumnIndex(DatabaseHelper.KEY_NAME);
                 int emailIndex = userCursor.getColumnIndex(DatabaseHelper.KEY_EMAIL);
                 int ageIndex = userCursor.getColumnIndex(DatabaseHelper.KEY_AGE);
+                int dobIndex = userCursor.getColumnIndex(DatabaseHelper.KEY_DATE_OF_BIRTH);
 
                 String name = (nameIndex != -1) ? userCursor.getString(nameIndex) : "";
                 String email = (emailIndex != -1) ? userCursor.getString(emailIndex) : currentEmail;
-                int age = (ageIndex != -1) ? userCursor.getInt(ageIndex) : 0;
+                int age = (ageIndex != -1 && !userCursor.isNull(ageIndex)) ? userCursor.getInt(ageIndex) : 0;
+                String dob = (dobIndex != -1 && !userCursor.isNull(dobIndex)) ? userCursor.getString(dobIndex) : "";
+
+                if (age <= 0 && !dob.isEmpty()) {
+                    age = calculateAgeFromDob(dob);
+                }
 
                 txtName.setText(name.isEmpty() ? "User" : name);
                 txtEmail.setText(email);
                 if (txtAge != null) {
-                    txtAge.setText(age > 0 ? "Age: " + age : "Age: Not set");
+                    txtAge.setText(age > 0 ? "Age: " + age : "Age: Not provided");
                 }
             } else {
                 txtName.setText("User");
                 txtEmail.setText(currentEmail);
                 if (txtAge != null) {
-                    txtAge.setText("Age: Not set");
+                    txtAge.setText("Age: Not provided");
                 }
             }
             userCursor.close();
@@ -271,7 +277,7 @@ public class ProfileActivity extends BaseActivity {
             txtName.setText("User");
             txtEmail.setText(currentEmail);
             if (txtAge != null) {
-                txtAge.setText("Age: Not set");
+                txtAge.setText("Age: Not provided");
             }
         }
 
@@ -312,6 +318,25 @@ public class ProfileActivity extends BaseActivity {
 
     private Calendar startOfToday() {
         return startOfDay(System.currentTimeMillis());
+    }
+
+    private int calculateAgeFromDob(String dobStr) {
+        if (dobStr == null || dobStr.trim().isEmpty()) return -1;
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            Date dob = sdf.parse(dobStr.trim());
+            if (dob == null) return -1;
+            Calendar dobCal = Calendar.getInstance();
+            dobCal.setTime(dob);
+            Calendar today = Calendar.getInstance();
+            int age = today.get(Calendar.YEAR) - dobCal.get(Calendar.YEAR);
+            if (today.get(Calendar.DAY_OF_YEAR) < dobCal.get(Calendar.DAY_OF_YEAR)) {
+                age--;
+            }
+            return age >= 0 ? age : -1;
+        } catch (Exception e) {
+            return -1;
+        }
     }
 
     private Calendar startOfDay(long millis) {

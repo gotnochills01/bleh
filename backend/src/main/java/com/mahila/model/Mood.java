@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "moods")
+@Table(name = "moods", uniqueConstraints = @UniqueConstraint(name = "uq_mood_user_client_record", columnNames = {"user_id", "client_record_id"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,6 +21,13 @@ public class Mood {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "client_record_id", length = 36)
+    private String clientRecordId;
+
+    @Builder.Default
+    @Column(name = "is_deleted", nullable = false)
+    private Boolean isDeleted = false;
 
     @Column(name = "mood_type", nullable = false, length = 20)
     private String moodType; // HAPPY, SAD, ANGRY, ANXIOUS, STRESSED, CALM

@@ -7,5 +7,7 @@ import java.util.List;
 
 @Repository
 public interface MoodRepository extends JpaRepository<Mood, Long> {
-    List<Mood> findByUserIdOrderByLoggedDateDesc(Long userId);
+    List<Mood> findByUserIdAndIsDeletedFalseOrderByLoggedDateDesc(Long userId);
+    java.util.Optional<Mood> findByUserIdAndClientRecordId(Long userId, String clientRecordId);
+    java.util.Optional<Mood> findByIdAndUserId(Long id, Long userId);
 }

@@ -8,6 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface PeriodRepository extends JpaRepository<Period, Long> {
-    List<Period> findByUserIdOrderByStartDateDesc(Long userId);
-    Optional<Period> findFirstByUserIdOrderByStartDateDesc(Long userId);
+    List<Period> findByUserIdAndIsDeletedFalseOrderByStartDateDesc(Long userId);
+    Optional<Period> findFirstByUserIdAndIsDeletedFalseOrderByStartDateDesc(Long userId);
+    Optional<Period> findByUserIdAndClientRecordId(Long userId, String clientRecordId);
 }

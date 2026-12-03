@@ -13,7 +13,8 @@ public interface NutritionRepository extends JpaRepository<NutritionRecommendati
 
     @Query("SELECT n FROM NutritionRecommendation n WHERE " +
            "(:phase IS NULL OR UPPER(n.cyclePhase) = UPPER(:phase) OR UPPER(n.cyclePhase) = 'GENERAL') AND " +
-           "(:dietaryType IS NULL OR UPPER(:dietaryType) = 'ALL' OR UPPER(n.dietaryType) = UPPER(:dietaryType) OR UPPER(n.dietaryType) = 'ALL') AND " +
+           "(:dietaryType IS NULL OR UPPER(:dietaryType) = 'ALL' OR UPPER(n.dietaryType) = UPPER(:dietaryType) OR " +
+           "(UPPER(:dietaryType) = 'VEGETARIAN' AND UPPER(n.dietaryType) = 'VEGAN') OR UPPER(n.dietaryType) = 'ALL') AND " +
            "(:budgetLevel IS NULL OR UPPER(:budgetLevel) = 'ALL' OR UPPER(n.budgetLevel) = UPPER(:budgetLevel))")
     List<NutritionRecommendation> findByFilters(
             @Param("phase") String phase,

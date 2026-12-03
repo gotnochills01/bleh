@@ -37,7 +37,7 @@ public class AuthSessionTest {
         assertEquals("http://192.168.1.100:8080/", ApiClient.getBaseUrl());
 
         ApiClient.setCustomBaseUrl(null);
-        assertEquals("http://10.0.2.2:8080/", ApiClient.getBaseUrl());
+        assertEquals("http://127.0.0.1:8080/", ApiClient.getBaseUrl());
     }
 
     @Test

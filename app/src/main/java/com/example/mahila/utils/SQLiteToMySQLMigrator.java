@@ -12,6 +12,7 @@ import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.ArrayList;
 import java.util.Locale;
 
 public class SQLiteToMySQLMigrator {
@@ -32,6 +33,10 @@ public class SQLiteToMySQLMigrator {
         }
 
         try {
+            ArrayList<Long> periodIds = new ArrayList<>();
+            ArrayList<Long> symptomIds = new ArrayList<>();
+            ArrayList<Long> contactIds = new ArrayList<>();
+            ArrayList<Long> moodIds = new ArrayList<>();
             JSONObject payload = new JSONObject();
             payload.put("email", email);
             payload.put("name", tokenManager.getUserName());
@@ -44,12 +49,18 @@ public class SQLiteToMySQLMigrator {
                 int bloodCol = uCursor.getColumnIndex(DatabaseHelper.KEY_BLOOD_GROUP);
                 int cityCol = uCursor.getColumnIndex(DatabaseHelper.KEY_CITY);
                 int notesCol = uCursor.getColumnIndex(DatabaseHelper.KEY_EMERGENCY_NOTES);
+                int weightCol = uCursor.getColumnIndex(DatabaseHelper.KEY_WEIGHT);
+                int heightCol = uCursor.getColumnIndex(DatabaseHelper.KEY_HEIGHT);
+                int conditionsCol = uCursor.getColumnIndex(DatabaseHelper.KEY_DIAGNOSED_CONDITIONS);
 
                 if (ageCol >= 0 && !uCursor.isNull(ageCol)) payload.put("age", uCursor.getInt(ageCol));
                 if (dobCol >= 0 && !uCursor.isNull(dobCol)) payload.put("dateOfBirth", uCursor.getString(dobCol));
                 if (bloodCol >= 0 && !uCursor.isNull(bloodCol)) payload.put("bloodGroup", uCursor.getString(bloodCol));
                 if (cityCol >= 0 && !uCursor.isNull(cityCol)) payload.put("city", uCursor.getString(cityCol));
                 if (notesCol >= 0 && !uCursor.isNull(notesCol)) payload.put("emergencyMedicalNotes", uCursor.getString(notesCol));
+                if (weightCol >= 0 && !uCursor.isNull(weightCol) && uCursor.getDouble(weightCol) > 0) payload.put("weightKg", uCursor.getDouble(weightCol));
+                if (heightCol >= 0 && !uCursor.isNull(heightCol) && uCursor.getDouble(heightCol) > 0) payload.put("heightCm", uCursor.getDouble(heightCol));
+                if (conditionsCol >= 0 && !uCursor.isNull(conditionsCol)) payload.put("diagnosedConditions", uCursor.getString(conditionsCol));
                 uCursor.close();
             }
 
@@ -60,14 +71,22 @@ public class SQLiteToMySQLMigrator {
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
                 do {
                     int dateIdx = pCursor.getColumnIndex(DatabaseHelper.KEY_PERIOD_DATE);
+                    int endDateIdx = pCursor.getColumnIndex(DatabaseHelper.KEY_PERIOD_END_DATE);
                     int flowIdx = pCursor.getColumnIndex(DatabaseHelper.KEY_FLOW_LEVEL);
                     int painIdx = pCursor.getColumnIndex(DatabaseHelper.KEY_PAIN_SCALE);
 
                     if (dateIdx >= 0) {
+                        int idIdx = pCursor.getColumnIndex(DatabaseHelper.KEY_ID);
+                        long localId = idIdx >= 0 ? pCursor.getLong(idIdx) : -1;
+                        if (localId > 0) periodIds.add(localId);
                         long dateMillis = pCursor.getLong(dateIdx);
                         String dateStr = sdf.format(new Date(dateMillis));
                         JSONObject pObj = new JSONObject();
+                        if (localId > 0) pObj.put("clientRecordId", ClientRecordIds.forRow(context, "periods", localId));
                         pObj.put("startDate", dateStr);
+                        if (endDateIdx >= 0 && !pCursor.isNull(endDateIdx)) {
+                            pObj.put("endDate", sdf.format(new Date(pCursor.getLong(endDateIdx))));
+                        }
                         pObj.put("flowLevel", flowIdx >= 0 && !pCursor.isNull(flowIdx) ? pCursor.getString(flowIdx) : "MEDIUM");
                         pObj.put("painScale", painIdx >= 0 && !pCursor.isNull(painIdx) ? pCursor.getInt(painIdx) : 3);
                         periodsArray.put(pObj);
@@ -84,9 +103,13 @@ public class SQLiteToMySQLMigrator {
                 do {
                     int nameIdx = sCursor.getColumnIndex(DatabaseHelper.KEY_SYMPTOM);
                     int dateIdx = sCursor.getColumnIndex(DatabaseHelper.KEY_CREATED_AT);
+                    int idIdx = sCursor.getColumnIndex(DatabaseHelper.KEY_ID);
+                    long localId = idIdx >= 0 ? sCursor.getLong(idIdx) : -1;
+                    if (localId > 0) symptomIds.add(localId);
                     String name = nameIdx >= 0 ? sCursor.getString(nameIdx) : "Cramps";
                     String date = dateIdx >= 0 ? sCursor.getString(dateIdx) : new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
                     JSONObject sObj = new JSONObject();
+                    if (localId > 0) sObj.put("clientRecordId", ClientRecordIds.forRow(context, "symptoms", localId));
                     sObj.put("symptomName", name);
                     sObj.put("severity", "MODERATE");
                     sObj.put("loggedDate", date);
@@ -103,9 +126,13 @@ public class SQLiteToMySQLMigrator {
                 do {
                     int nameIdx = cCursor.getColumnIndex(DatabaseHelper.KEY_CONTACT_NAME);
                     int phoneIdx = cCursor.getColumnIndex(DatabaseHelper.KEY_CONTACT_PHONE);
+                    int idIdx = cCursor.getColumnIndex(DatabaseHelper.KEY_ID);
+                    long localId = idIdx >= 0 ? cCursor.getLong(idIdx) : -1;
+                    if (localId > 0) contactIds.add(localId);
                     String name = nameIdx >= 0 ? cCursor.getString(nameIdx) : "Contact";
                     String phone = phoneIdx >= 0 ? cCursor.getString(phoneIdx) : "";
                     JSONObject cObj = new JSONObject();
+                    if (localId > 0) cObj.put("clientRecordId", ClientRecordIds.forRow(context, "contacts", localId));
                     cObj.put("contactName", name);
                     cObj.put("phoneNumber", phone);
                     cObj.put("category", "OTHER");
@@ -124,12 +151,16 @@ public class SQLiteToMySQLMigrator {
                     int moodIdx = mCursor.getColumnIndex(DatabaseHelper.KEY_MOOD_TYPE);
                     int intensityIdx = mCursor.getColumnIndex(DatabaseHelper.KEY_INTENSITY);
                     int dateIdx = mCursor.getColumnIndex(DatabaseHelper.KEY_LOGGED_DATE);
+                    int idIdx = mCursor.getColumnIndex(DatabaseHelper.KEY_ID);
+                    long localId = idIdx >= 0 ? mCursor.getLong(idIdx) : -1;
+                    if (localId > 0) moodIds.add(localId);
 
                     String moodType = moodIdx >= 0 && !mCursor.isNull(moodIdx) ? mCursor.getString(moodIdx) : "HAPPY";
                     int intensity = intensityIdx >= 0 && !mCursor.isNull(intensityIdx) ? mCursor.getInt(intensityIdx) : 3;
                     String dateStr = dateIdx >= 0 && !mCursor.isNull(dateIdx) ? mCursor.getString(dateIdx) : new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
 
                     JSONObject mObj = new JSONObject();
+                    if (localId > 0) mObj.put("clientRecordId", ClientRecordIds.forRow(context, "moods", localId));
                     mObj.put("moodType", moodType);
                     mObj.put("intensity", intensity);
                     mObj.put("loggedDate", dateStr);
@@ -143,7 +174,10 @@ public class SQLiteToMySQLMigrator {
                 @Override
                 public void onSuccess(String result) {
                     tokenManager.setMigrated(true);
-                    dbHelper.markAllSynced(email);
+                    for (Long id : periodIds) dbHelper.markPeriodSynced(id, email);
+                    for (Long id : symptomIds) dbHelper.markSymptomSynced(id, email);
+                    for (Long id : contactIds) dbHelper.markContactSynced(id, email);
+                    for (Long id : moodIds) dbHelper.markMoodSynced(id, email);
                     if (callback != null) callback.onSuccess();
                 }
 

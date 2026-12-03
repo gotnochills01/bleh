@@ -45,7 +45,7 @@
     <string name="language_preference">Language Preference</string>
     <string name="save_preferred_language">Save Preferred Language</string>
     <string name="reminders_notification_settings">Reminders &amp; Notification Settings</string>
-    <string name="export_encrypted_health_data">Export Encrypted Health Data</string>
+    <string name="export_encrypted_health_data">Export Health Data as JSON</string>
     <string name="log_out_session">Log Out Session</string>
     <string name="drawer_notifications_active">Reminders and notifications are active</string>
     <string name="drawer_privacy_title">Privacy &amp; Security</string>
@@ -167,12 +167,12 @@ Version 2.0 (Material Design 3)</string>
     <string name="location_request_failed">Unable to fetch location: %1$s</string>
     <string name="location_request_failed_toast">Location request failed. Try again in a moment.</string>
 
-    <string name="landing_badge" translatable="false">✨ Your Personal Health Companion</string>
+    <string name="landing_badge" translatable="false">Your Personal Health Companion</string>
     <string name="landing_hero_desc" translatable="false">Hero Illustration</string>
     <string name="landing_subtitle" translatable="false">Comprehensive cycle tracking, AI-powered wellness insights, secure medical assistance, and 24/7 care tailored for your health journey.</string>
-    <string name="chip_cycle_tracker" translatable="false">🌸 Cycle Tracker</string>
-    <string name="chip_ai_assistant" translatable="false">🤖 AI Assistant</string>
-    <string name="chip_private" translatable="false">🔒 100% Private</string>
+    <string name="chip_cycle_tracker" translatable="false">Cycle Tracker</string>
+    <string name="chip_ai_assistant" translatable="false">AI Assistant</string>
+    <string name="chip_private" translatable="false">100% Private</string>
     <string name="landing_get_started" translatable="false">Get Started</string>
     <string name="tv_login_prompt" translatable="false">Already have an account? Log In</string>
 </resources>

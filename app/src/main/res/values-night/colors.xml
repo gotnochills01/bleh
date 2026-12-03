@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep legacy Mahila color aliases readable when the app uses its dark theme. -->
+    <color name="background">#0E1515</color>
+    <color name="card_background">#161D1D</color>
+    <color name="deep_plum">#4CF3F3</color>
+    <color name="muted_rose">#80CBC4</color>
+    <color name="sage_green">#A7F3D0</color>
+    <color name="bg_warm_ivory">#0E1515</color>
+    <color name="warm_sand">#252B2B</color>
+    <color name="text_primary">#DEE4E3</color>
+    <color name="text_secondary">#BEC8C7</color>
+    <color name="text_body">#DEE4E3</color>
+    <!-- The drawer header stays light in dark mode; use high-contrast text on that surface. -->
+    <color name="drawer_header_text">#0E1D1D</color>
+    <color name="drawer_header_secondary">#3F4948</color>
+</resources>

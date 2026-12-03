@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "mahila.db";
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 8;
 
     // Table Names
     public static final String TABLE_USERS = "users";
@@ -41,8 +41,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Periods Table Columns
     public static final String KEY_PERIOD_DATE = "period_date";
+    public static final String KEY_PERIOD_END_DATE = "end_date";
     public static final String KEY_FLOW_LEVEL = "flow_level";
     public static final String KEY_PAIN_SCALE = "pain_scale";
+    public static final String KEY_PERIOD_NOTES = "notes";
 
     // Symptoms Table Columns
     public static final String KEY_SYMPTOM = "symptom";
@@ -101,8 +103,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + KEY_USER_EMAIL + " TEXT, "
                 + KEY_PERIOD_DATE + " INTEGER, "
+                + KEY_PERIOD_END_DATE + " INTEGER, "
                 + KEY_FLOW_LEVEL + " TEXT DEFAULT 'MEDIUM', "
                 + KEY_PAIN_SCALE + " INTEGER DEFAULT 0, "
+                + KEY_PERIOD_NOTES + " TEXT, "
                 + KEY_IS_SYNCED + " INTEGER DEFAULT 0" + ")";
 
         String CREATE_SYMPTOMS_TABLE = "CREATE TABLE " + TABLE_SYMPTOMS + " ("
@@ -218,6 +222,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + KEY_SAFETY_WARNINGS + " TEXT, "
                     + KEY_EVIDENCE_URL + " TEXT" + ")";
             db.execSQL(CREATE_NUTRITION_TABLE);
+        }
+        if (oldVersion < 7) {
+            db.execSQL("ALTER TABLE " + TABLE_PERIODS + " ADD COLUMN " + KEY_PERIOD_END_DATE + " INTEGER");
+        }
+        if (oldVersion < 8) {
+            db.execSQL("ALTER TABLE " + TABLE_PERIODS + " ADD COLUMN " + KEY_PERIOD_NOTES + " TEXT");
         }
     }
 
@@ -362,24 +372,43 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public boolean savePeriod(String userEmail, long periodDate, String flowLevel, int painScale, boolean isSynced) {
+        return savePeriod(userEmail, periodDate, flowLevel, painScale, isSynced, null);
+    }
+
+    public boolean savePeriod(String userEmail, long periodDate, String flowLevel, int painScale, boolean isSynced, Long endDate) {
+        return savePeriodWithId(userEmail, periodDate, flowLevel, painScale, isSynced, endDate) != -1;
+    }
+
+    public long savePeriodWithId(String userEmail, long periodDate, String flowLevel, int painScale, boolean isSynced, Long endDate) {
+        return savePeriodWithId(userEmail, periodDate, flowLevel, painScale, isSynced, endDate, null);
+    }
+
+    public long savePeriodWithId(String userEmail, long periodDate, String flowLevel, int painScale, boolean isSynced, Long endDate, String notes) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_USER_EMAIL, userEmail);
         values.put(KEY_PERIOD_DATE, periodDate);
+        if (endDate != null) values.put(KEY_PERIOD_END_DATE, endDate); else values.putNull(KEY_PERIOD_END_DATE);
         values.put(KEY_FLOW_LEVEL, flowLevel != null ? flowLevel : "MEDIUM");
         values.put(KEY_PAIN_SCALE, painScale);
+        values.put(KEY_PERIOD_NOTES, notes);
         values.put(KEY_IS_SYNCED, isSynced ? 1 : 0);
 
-        long result = db.insert(TABLE_PERIODS, null, values);
-        return result != -1;
+        return db.insert(TABLE_PERIODS, null, values);
     }
 
     public boolean updatePeriod(long id, String userEmail, long periodDate, String flowLevel, int painScale) {
+        return updatePeriod(id, userEmail, periodDate, null, flowLevel, painScale, null);
+    }
+
+    public boolean updatePeriod(long id, String userEmail, long periodDate, Long endDate, String flowLevel, int painScale, String notes) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_PERIOD_DATE, periodDate);
         values.put(KEY_FLOW_LEVEL, flowLevel);
         values.put(KEY_PAIN_SCALE, painScale);
+        if (endDate == null) values.putNull(KEY_PERIOD_END_DATE); else values.put(KEY_PERIOD_END_DATE, endDate);
+        values.put(KEY_PERIOD_NOTES, notes);
         values.put(KEY_IS_SYNCED, 0);
 
         int count = db.update(TABLE_PERIODS, values, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail});
@@ -414,6 +443,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public boolean saveSymptom(String userEmail, String symptom, String severity, String createdAt, boolean isSynced) {
+        return saveSymptomWithId(userEmail, symptom, severity, createdAt, isSynced) != -1;
+    }
+
+    public long saveSymptomWithId(String userEmail, String symptom, String severity, String createdAt, boolean isSynced) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_USER_EMAIL, userEmail);
@@ -422,14 +455,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(KEY_CREATED_AT, createdAt);
         values.put(KEY_IS_SYNCED, isSynced ? 1 : 0);
 
-        long result = db.insert(TABLE_SYMPTOMS, null, values);
-        return result != -1;
+        return db.insert(TABLE_SYMPTOMS, null, values);
     }
 
     public boolean deleteSymptom(long id, String userEmail) {
         SQLiteDatabase db = this.getWritableDatabase();
         int count = db.delete(TABLE_SYMPTOMS, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail});
         return count > 0;
+    }
+
+    public boolean updateSymptom(long id, String userEmail, String symptom, String severity, String loggedDate) {
+        ContentValues values = new ContentValues();
+        values.put(KEY_SYMPTOM, symptom);
+        values.put(KEY_SEVERITY, severity);
+        values.put(KEY_CREATED_AT, loggedDate);
+        values.put(KEY_IS_SYNCED, 1);
+        return getWritableDatabase().update(TABLE_SYMPTOMS, values, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?", new String[]{String.valueOf(id), userEmail}) > 0;
     }
 
     public Cursor getSymptoms(String userEmail) {
@@ -503,6 +544,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Moods
     public boolean saveMood(String userEmail, String moodType, int intensity, String loggedDate, boolean isSynced) {
+        return saveMoodWithId(userEmail, moodType, intensity, loggedDate, isSynced) != -1;
+    }
+
+    public long saveMoodWithId(String userEmail, String moodType, int intensity, String loggedDate, boolean isSynced) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_USER_EMAIL, userEmail);
@@ -511,8 +556,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(KEY_LOGGED_DATE, loggedDate);
         values.put(KEY_IS_SYNCED, isSynced ? 1 : 0);
 
-        long result = db.insert(TABLE_MOODS, null, values);
-        return result != -1;
+        return db.insert(TABLE_MOODS, null, values);
     }
 
     public boolean deleteMood(long id, String userEmail) {
@@ -607,7 +651,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         if (dietaryType != null && !dietaryType.isEmpty() && !"ALL".equalsIgnoreCase(dietaryType)) {
-            selection.append(" AND (UPPER(").append(KEY_DIETARY_TYPE).append(") = ? OR UPPER(").append(KEY_DIETARY_TYPE).append(") = 'ALL')");
+            selection.append(" AND (UPPER(").append(KEY_DIETARY_TYPE).append(") = ? OR UPPER(").append(KEY_DIETARY_TYPE).append(") = 'ALL'");
+            if ("VEGETARIAN".equalsIgnoreCase(dietaryType)) selection.append(" OR UPPER(").append(KEY_DIETARY_TYPE).append(") = 'VEGAN'");
+            selection.append(")");
             args.add(dietaryType.toUpperCase());
         }
 
@@ -641,6 +687,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         markSymptomsSynced(userEmail);
         markContactsSynced(userEmail);
         markMoodsSynced(userEmail);
+    }
+
+    public void markPeriodSynced(long id, String userEmail) { markRowSynced(TABLE_PERIODS, id, userEmail); }
+    public void markSymptomSynced(long id, String userEmail) { markRowSynced(TABLE_SYMPTOMS, id, userEmail); }
+    public void markContactSynced(long id, String userEmail) { markRowSynced(TABLE_CONTACTS, id, userEmail); }
+    public void markMoodSynced(long id, String userEmail) { markRowSynced(TABLE_MOODS, id, userEmail); }
+
+    private void markRowSynced(String tableName, long id, String userEmail) {
+        ContentValues values = new ContentValues();
+        values.put(KEY_IS_SYNCED, 1);
+        getWritableDatabase().update(tableName, values, KEY_ID + " = ? AND " + KEY_USER_EMAIL + " = ?",
+                new String[]{String.valueOf(id), userEmail});
     }
 
     private void updateSyncedFlag(String tableName, String userEmail) {

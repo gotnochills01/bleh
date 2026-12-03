@@ -3,6 +3,7 @@ package com.example.mahila.api;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Build;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -23,10 +24,13 @@ public class ApiClient {
 
     private static final String TAG = "ApiClient";
     private static final String DEFAULT_EMULATOR_BASE_URL = "http://10.0.2.2:8080/";
+    private static final String DEFAULT_USB_DEVICE_BASE_URL = "http://127.0.0.1:8080/";
     private static String customBaseUrl = null;
 
     private static final int CONNECT_TIMEOUT_MS = 10000;
-    private static final int READ_TIMEOUT_MS = 10000;
+    private static final int READ_TIMEOUT_MS = 35000;
+    // Exceeds the backend's 60s overall Gemini request budget, including bounded retries.
+    private static final int AI_CHAT_READ_TIMEOUT_MS = 70000;
 
     private static final ExecutorService executor = Executors.newFixedThreadPool(4);
     private static Handler mainHandler = null;
@@ -64,7 +68,19 @@ public class ApiClient {
     }
 
     public static String getBaseUrl() {
-        return customBaseUrl != null ? customBaseUrl : DEFAULT_EMULATOR_BASE_URL;
+        if (customBaseUrl != null) return customBaseUrl;
+        return isEmulator() ? DEFAULT_EMULATOR_BASE_URL : DEFAULT_USB_DEVICE_BASE_URL;
+    }
+
+    private static boolean isEmulator() {
+        String fingerprint = Build.FINGERPRINT == null ? "" : Build.FINGERPRINT;
+        String model = Build.MODEL == null ? "" : Build.MODEL;
+        String product = Build.PRODUCT == null ? "" : Build.PRODUCT;
+        String hardware = Build.HARDWARE == null ? "" : Build.HARDWARE;
+        return fingerprint.startsWith("generic") || fingerprint.startsWith("unknown")
+                || model.contains("Emulator") || model.contains("Android SDK built for")
+                || product.contains("sdk") || product.contains("emulator")
+                || hardware.contains("goldfish") || hardware.contains("ranchu");
     }
 
     private static String buildFullUrl(String endpoint) {
@@ -85,7 +101,7 @@ public class ApiClient {
                 URL url = new URL(fullUrl);
                 conn = (HttpURLConnection) url.openConnection();
                 conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-                conn.setReadTimeout(READ_TIMEOUT_MS);
+                conn.setReadTimeout(ApiService.AI_CHAT.equals(endpoint) ? AI_CHAT_READ_TIMEOUT_MS : READ_TIMEOUT_MS);
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json");
                 conn.setRequestProperty("Accept", "application/json");
@@ -118,7 +134,7 @@ public class ApiClient {
                 }
 
             } catch (ConnectException e) {
-                String msg = "Could not connect to server at " + fullUrl + ". Check server port 8080 or physical phone LAN IP settings.";
+                String msg = "Could not connect to server at " + fullUrl + ". Start the backend on port 8080; for a USB-connected phone run adb reverse tcp:8080 tcp:8080. Android emulators use the configured emulator host.";
                 Log.e(TAG, msg, e);
                 postToMainThread(() -> callback.onError(msg));
             } catch (SocketTimeoutException e) {
@@ -180,7 +196,7 @@ public class ApiClient {
                 }
 
             } catch (ConnectException e) {
-                String msg = "Could not connect to server at " + fullUrl + ". Check server port 8080 or physical phone LAN IP settings.";
+                String msg = "Could not connect to server at " + fullUrl + ". Start the backend on port 8080; for a USB-connected phone run adb reverse tcp:8080 tcp:8080. Android emulators use the configured emulator host.";
                 Log.e(TAG, msg, e);
                 postToMainThread(() -> callback.onError(msg));
             } catch (SocketTimeoutException e) {
@@ -233,7 +249,7 @@ public class ApiClient {
                 }
 
             } catch (ConnectException e) {
-                String msg = "Could not connect to server at " + fullUrl + ". Check server port 8080 or physical phone LAN IP settings.";
+                String msg = "Could not connect to server at " + fullUrl + ". Start the backend on port 8080; for a USB-connected phone run adb reverse tcp:8080 tcp:8080. Android emulators use the configured emulator host.";
                 Log.e(TAG, msg, e);
                 postToMainThread(() -> callback.onError(msg));
             } catch (SocketTimeoutException e) {
@@ -248,6 +264,36 @@ public class ApiClient {
                 if (conn != null) {
                     conn.disconnect();
                 }
+            }
+        });
+    }
+
+    public static void deleteRequest(Context context, String endpoint, ApiCallback<String> callback) {
+        executor.execute(() -> {
+            HttpURLConnection conn = null;
+            String fullUrl = buildFullUrl(endpoint);
+            try {
+                conn = (HttpURLConnection) new URL(fullUrl).openConnection();
+                conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+                conn.setReadTimeout(READ_TIMEOUT_MS);
+                conn.setRequestMethod("DELETE");
+                conn.setRequestProperty("Accept", "application/json");
+                String token = new TokenManager(context).getToken();
+                if (token != null && !token.trim().isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + token);
+                int code = conn.getResponseCode();
+                if (code >= 200 && code < 300) {
+                    String response = readStream(conn.getInputStream());
+                    postToMainThread(() -> callback.onSuccess(response));
+                } else {
+                    String errorBody = readStream(conn.getErrorStream());
+                    String errorMessage = formatHttpErrorMessage(code, errorBody);
+                    postToMainThread(() -> callback.onError(errorMessage));
+                }
+            } catch (Exception e) {
+                String message = "Network error (" + e.getClass().getSimpleName() + "): " + e.getMessage();
+                postToMainThread(() -> callback.onError(message));
+            } finally {
+                if (conn != null) conn.disconnect();
             }
         });
     }

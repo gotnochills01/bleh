@@ -4,35 +4,116 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_botanical_tracker"
         android:orientation="vertical"
-        android:padding="20dp"
-        android:paddingBottom="56dp">
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="32dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Period &amp; Mood Journal"
-            android:textSize="26sp"
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
-            android:layout_marginBottom="16dp"
-            android:fontFamily="@font/nunito" />
+            android:textStyle="bold" />
 
-        <!-- Period Logging Card -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="A simple place to record your daily cycle and mood."
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
             app:cardCornerRadius="20dp"
             app:cardElevation="1dp"
             app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp"
+            app:strokeWidth="1dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_calendar_previous"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:minWidth="48dp"
+                        android:text="‹"
+                        android:textSize="26sp"
+                        android:textColor="?attr/colorOnSurface" />
+                    <TextView
+                        android:id="@+id/tv_calendar_month"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textStyle="bold" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_calendar_next"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:minWidth="48dp"
+                        android:text="›"
+                        android:textSize="26sp"
+                        android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="Pink: logged period  ·  Blue: estimate  ·  •: symptom logged"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+                <GridLayout
+                    android:id="@+id/grid_period_calendar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="7"
+                    android:useDefaultMargins="false" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_add_period_entry"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="14dp"
+                    android:text="Add Period"
+                    app:cornerRadius="16dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
-            android:layout_marginBottom="20dp">
+            app:cardCornerRadius="20dp"
+            app:cardElevation="1dp"
+            app:strokeColor="?attr/colorOutlineVariant"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -41,97 +122,118 @@
                 android:padding="20dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Log Period Entry"
-                    android:textSize="18sp"
-                    android:textColor="?attr/colorPrimary"
-                    android:textStyle="bold"
+                    android:text="Log a period day"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/nunito" />
+                    android:text="Choose the date and record that day’s flow and pain. Start with the first day of bleeding when logging a new period."
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Start Date (YYYY-MM-DD)"
+                    android:hint="Date of this period day"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    app:startIconDrawable="@drawable/ic_nav_tracker"
                     app:boxCornerRadiusTopStart="14dp"
                     app:boxCornerRadiusTopEnd="14dp"
                     app:boxCornerRadiusBottomStart="14dp"
-                    app:boxCornerRadiusBottomEnd="14dp"
-                    android:layout_marginBottom="16dp">
+                    app:boxCornerRadiusBottomEnd="14dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_period_date"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="date"
-                        android:fontFamily="@font/nunito" />
+                        android:clickable="true"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:importantForAutofill="no" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Flow Intensity"
-                    android:textSize="14sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp"
-                    android:fontFamily="@font/nunito" />
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Daily flow intensity"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textStyle="bold" />
 
-                <!-- M3 Flow Selection Chips -->
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/cg_flow_level"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:chipSpacingHorizontal="4dp"
+                    app:chipSpacingVertical="4dp"
+                    app:singleLine="false"
                     app:singleSelection="true"
-                    app:selectionRequired="true"
-                    android:layout_marginBottom="16dp">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_flow_light"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Light"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_flow_medium"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Medium"
-                        android:checked="true"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_flow_heavy"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Heavy"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                    app:selectionRequired="true">
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_flow_spotting"
+                        style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Spotting"
+                        app:chipIcon="@drawable/ic_flow_spotting"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="18dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_flow_light"
                         style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Light"
+                        app:chipIcon="@drawable/ic_flow_light"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="18dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_flow_medium"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Medium"
+                        app:chipIcon="@drawable/ic_flow_medium"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="18dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_flow_heavy"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Heavy"
+                        app:chipIcon="@drawable/ic_flow_heavy"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="18dp" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView
                     android:id="@+id/tv_pain_label"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Pain Scale: 3 / 10"
-                    android:textSize="14sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textStyle="bold"
                     android:layout_marginBottom="4dp"
-                    android:fontFamily="@font/nunito" />
+                    android:text="Pain level: 3 of 10"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sb_pain_scale"
@@ -141,29 +243,36 @@
                     android:valueTo="10"
                     android:stepSize="1"
                     android:value="3"
-                    android:layout_marginBottom="20dp" />
+                    android:layout_marginBottom="12dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_save_period"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
-                    android:text="Save Period Entry"
-                    android:textSize="16sp"
-                    app:cornerRadius="14dp"
-                    android:fontFamily="@font/nunito" />
+                    android:text="Save period day"
+                    app:cornerRadius="16dp" android:textAppearance="@style/TextAppearance.Mahila.BodyLarge"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Mood Logging Card -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_open_symptom_logger"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:minHeight="48dp"
+            android:text="Log symptoms"
+            android:textColor="?attr/colorPrimary"
+            app:icon="@drawable/ic_nav_tracker"
+            app:iconTint="?attr/colorPrimary" />
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="1dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp"
+            android:layout_marginBottom="16dp"
             app:cardBackgroundColor="?attr/colorSecondaryContainer"
-            android:layout_marginBottom="20dp">
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -172,105 +281,134 @@
                 android:padding="20dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Daily Mood Journal"
-                    android:textSize="18sp"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                     android:textColor="?attr/colorOnSecondaryContainer"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/nunito" />
+                    android:textStyle="bold" />
 
-                <!-- M3 Mood Selection Chips -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="How are you feeling today? Choose the closest match."
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                    android:textColor="?attr/colorOnSecondaryContainer" />
+
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/cg_mood_type"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:chipSpacingHorizontal="4dp"
+                    app:chipSpacingVertical="6dp"
+                    app:singleLine="false"
                     app:singleSelection="true"
-                    app:selectionRequired="true"
-                    android:layout_marginBottom="16dp">
+                    app:selectionRequired="true">
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_mood_happy"
+                        style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="😊 Happy"
                         android:checked="true"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:text="Happy"
+                        app:chipIcon="@drawable/ic_mood_happy"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="20dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_mood_calm"
+                        style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="😌 Calm"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:text="Calm"
+                        app:chipIcon="@drawable/ic_mood_calm"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="20dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_mood_sad"
+                        style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="😔 Sad"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:text="Sad"
+                        app:chipIcon="@drawable/ic_mood_sad"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="20dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_mood_anxious"
+                        style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="😰 Anxious"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:text="Anxious"
+                        app:chipIcon="@drawable/ic_mood_anxious"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="20dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_mood_angry"
+                        style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="😠 Irritated"
+                        android:text="Irritated"
+                        app:chipIcon="@drawable/ic_mood_angry"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="20dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_mood_stressed"
                         style="@style/Widget.Material3.Chip.Filter"
-                        android:fontFamily="@font/nunito" />
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Stressed"
+                        app:chipIcon="@drawable/ic_mood_stressed"
+                        app:chipIconVisible="true"
+                        app:checkedIconVisible="false"
+                        app:chipIconSize="20dp" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_save_mood"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
-                    android:text="Record Mood Entry"
-                    android:textSize="15sp"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    app:cornerRadius="14dp"
-                    android:fontFamily="@font/nunito" />
+                    android:text="Save today’s mood"
+                    app:cornerRadius="16dp" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Period History Section -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Logged Period History"
-            android:textSize="18sp"
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            android:layout_marginBottom="10dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="8dp" />
 
         <TextView
             android:id="@+id/tv_empty_period_history"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No period recorded yet. Log your first period above to unlock predictions."
-            android:textSize="14sp"
+            android:text="No period days recorded yet. Log a date above to start your history."
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:layout_marginBottom="16dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="12dp" />
 
         <LinearLayout
             android:id="@+id/container_period_history"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="48dp" />
-
+            android:paddingBottom="24dp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

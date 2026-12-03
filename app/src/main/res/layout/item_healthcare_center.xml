@@ -19,14 +19,12 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tv_center_name"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="Healthcare Center Name"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                 android:textColor="?attr/colorOnSurface"
@@ -37,13 +35,16 @@
                 style="@style/Widget.Material3.Chip.Assist"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="0dp"
+                android:layout_marginTop="4dp"
+                android:maxWidth="240dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Category"
-                android:textSize="11sp"
                 app:chipBackgroundColor="?attr/colorPrimaryContainer"
                 app:chipMinHeight="28dp"
                 app:chipStrokeWidth="0dp"
-                android:textColor="?attr/colorOnPrimaryContainer" />
+                android:textColor="?attr/colorOnPrimaryContainer" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
         </LinearLayout>
 
         <TextView
@@ -83,11 +84,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:text="Get Directions"
-                android:textSize="12sp"
+                android:text="Directions"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_directions"
-                app:iconSize="16dp" />
+                app:iconSize="16dp" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_call_center"
@@ -96,11 +96,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Call Center"
-                android:textSize="12sp"
+                android:text="Call"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_call"
-                app:iconSize="16dp" />
+                app:iconSize="16dp" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

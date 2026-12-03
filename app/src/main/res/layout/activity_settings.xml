@@ -4,7 +4,7 @@
     android:id="@+id/settings_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_ivory"
+    android:background="?attr/colorSurface"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -12,30 +12,26 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/settings_preferences"
-        android:fontFamily="@font/nunito"
-        android:textSize="22sp"
         android:textColor="@color/deep_plum"
         android:textStyle="bold"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="8dp" android:textAppearance="@style/TextAppearance.Mahila.ScreenTitle"/>
 
     <TextView
         android:id="@+id/tv_selected_language"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/language_selected_label"
-        android:fontFamily="@font/nunito"
-        android:textSize="14sp"
         android:textColor="@color/text_secondary"
-        android:layout_marginBottom="20dp" />
+        android:layout_marginBottom="20dp" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:cardCornerRadius="16dp"
         app:cardElevation="2dp"
-        app:strokeColor="@color/warm_sand"
+        app:strokeColor="?attr/colorOutlineVariant"
         app:strokeWidth="1dp"
-        app:cardBackgroundColor="@color/white"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
         android:layout_marginBottom="20dp">
 
         <LinearLayout
@@ -48,11 +44,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/language_preference"
-                android:fontFamily="@font/nunito"
                 android:textColor="@color/deep_plum"
-                android:textSize="16sp"
                 android:textStyle="bold"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="12dp" android:textAppearance="@style/TextAppearance.Mahila.CardTitle"/>
 
             <Spinner
                 android:id="@+id/sp_language"
@@ -65,7 +59,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="@string/save_preferred_language"
-                android:fontFamily="@font/nunito"
+                app:cornerRadius="14dp"
+                android:layout_marginBottom="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_appointments"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Appointments"
                 app:cornerRadius="14dp"
                 android:layout_marginBottom="12dp" />
 
@@ -74,7 +75,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="@string/reminders_notification_settings"
-                android:fontFamily="@font/nunito"
                 app:cornerRadius="14dp"
                 android:layout_marginBottom="12dp" />
 
@@ -83,7 +83,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="@string/export_encrypted_health_data"
-                android:fontFamily="@font/nunito"
                 style="@style/Widget.Material3.Button.TonalButton"
                 app:cornerRadius="14dp"
                 android:layout_marginBottom="12dp" />
@@ -93,7 +92,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="@string/log_out_session"
-                android:fontFamily="@font/nunito"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 app:cornerRadius="14dp" />
         </LinearLayout>

@@ -39,6 +39,12 @@ public class NutritionAdapter extends RecyclerView.Adapter<NutritionAdapter.Nutr
         NutritionDTO dto = items.get(position);
         holder.tvFoodName.setText(dto.getFoodItemName());
         holder.tvMealCategory.setText(dto.getMealCategory());
+        StringBuilder metadata = new StringBuilder();
+        appendMetadata(metadata, dto.getCyclePhase());
+        appendMetadata(metadata, dto.getDietaryType());
+        appendMetadata(metadata, dto.getBudgetLevel());
+        holder.tvFoodMetadata.setText(metadata.toString());
+        holder.tvFoodMetadata.setVisibility(metadata.length() == 0 ? View.GONE : View.VISIBLE);
         holder.tvKeyNutrients.setText("Key Nutrients: " + dto.getKeyNutrients());
         holder.tvHealthBenefits.setText(dto.getHealthBenefits());
         holder.tvEvidenceLevel.setText("Evidence: " + dto.getEvidenceLevel());
@@ -65,19 +71,26 @@ public class NutritionAdapter extends RecyclerView.Adapter<NutritionAdapter.Nutr
         }
     }
 
+    private void appendMetadata(StringBuilder text, String value) {
+        if (value == null || value.trim().isEmpty() || "ALL".equalsIgnoreCase(value.trim())) return;
+        if (text.length() > 0) text.append(" · ");
+        text.append(value.replace('_', ' ').toLowerCase(java.util.Locale.getDefault()));
+    }
+
     @Override
     public int getItemCount() {
         return items.size();
     }
 
     static class NutritionViewHolder extends RecyclerView.ViewHolder {
-        TextView tvFoodName, tvMealCategory, tvKeyNutrients, tvHealthBenefits, tvEvidenceLevel, tvSafetyWarning;
+        TextView tvFoodName, tvMealCategory, tvFoodMetadata, tvKeyNutrients, tvHealthBenefits, tvEvidenceLevel, tvSafetyWarning;
         MaterialButton btnEvidenceLink;
 
         public NutritionViewHolder(@NonNull View itemView) {
             super(itemView);
             tvFoodName = itemView.findViewById(R.id.tv_food_name);
             tvMealCategory = itemView.findViewById(R.id.tv_meal_category);
+            tvFoodMetadata = itemView.findViewById(R.id.tv_food_metadata);
             tvKeyNutrients = itemView.findViewById(R.id.tv_key_nutrients);
             tvHealthBenefits = itemView.findViewById(R.id.tv_health_benefits);
             tvEvidenceLevel = itemView.findViewById(R.id.tv_evidence_level);

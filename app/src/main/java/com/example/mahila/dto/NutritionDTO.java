@@ -12,6 +12,7 @@ public class NutritionDTO {
     private String evidenceLevel;
     private String safetyWarnings;
     private String evidenceUrl;
+    private String personalizationNote;
 
     public NutritionDTO() {}
 
@@ -61,4 +62,7 @@ public class NutritionDTO {
 
     public String getEvidenceUrl() { return evidenceUrl; }
     public void setEvidenceUrl(String evidenceUrl) { this.evidenceUrl = evidenceUrl; }
+
+    public String getPersonalizationNote() { return personalizationNote; }
+    public void setPersonalizationNote(String personalizationNote) { this.personalizationNote = personalizationNote; }
 }

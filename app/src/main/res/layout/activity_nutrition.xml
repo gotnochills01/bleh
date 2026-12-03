@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_ivory"
+    android:background="?attr/colorSurface"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -48,20 +48,16 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/nunito"
                         android:text="Medical &amp; Clinical Standard Disclaimer"
                         android:textColor="@color/deep_plum"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.CardTitle"/>
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/nunito"
-                        android:text="These dietary recommendations are grounded in WHO guidelines and clinical peer-reviewed research. Balanced nutrition supports health across cycle phases, but food does not cure medical conditions, treat severe anemia, or replace clinical care. Consult your healthcare provider for medical concerns."
-                        android:textColor="@color/text_body"
-                        android:textSize="13sp" />
+                        android:text="These are general food and meal ideas selected from your logged cycle and symptoms where data is available. They are not medical treatment and cannot replace a clinician’s advice or a prescribed diet."
+                        android:textColor="@color/text_body" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -69,23 +65,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/nunito"
                 android:text="Menstrual Cycle Phase"
                 android:textColor="@color/deep_plum"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
+            <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chip_group_phase"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:singleLine="true"
+                    android:layout_marginTop="6dp"
+                    app:singleLine="false"
+                    app:chipSpacingHorizontal="6dp"
+                    app:chipSpacingVertical="2dp"
                     app:singleSelection="true">
 
                     <com.google.android.material.chip.Chip
@@ -123,31 +114,36 @@
                         android:layout_height="wrap_content"
                         android:checked="true"
                         android:text="All Phases" />
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:id="@+id/tv_nutrition_context"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="8dp"
+                android:background="@color/warm_sand"
+                android:padding="12dp"
+                android:textColor="@color/deep_plum"
+                android:textAppearance="@style/TextAppearance.Mahila.Supporting" />
 
             <!-- Dietary Preference Filter -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:fontFamily="@font/nunito"
                 android:text="Dietary Preference"
                 android:textColor="@color/deep_plum"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
+            <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chip_group_diet"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:singleLine="true"
+                    android:layout_marginTop="6dp"
+                    app:singleLine="false"
+                    app:chipSpacingHorizontal="6dp"
+                    app:chipSpacingVertical="2dp"
                     app:singleSelection="true">
 
                     <com.google.android.material.chip.Chip
@@ -178,31 +174,25 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Non-Vegetarian" />
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
+            </com.google.android.material.chip.ChipGroup>
 
             <!-- Budget Level Filter -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:fontFamily="@font/nunito"
                 android:text="Budget Tier"
                 android:textColor="@color/deep_plum"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
+            <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chip_group_budget"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:singleLine="true"
+                    android:layout_marginTop="6dp"
+                    app:singleLine="false"
+                    app:chipSpacingHorizontal="6dp"
+                    app:chipSpacingVertical="2dp"
                     app:singleSelection="true">
 
                     <com.google.android.material.chip.Chip
@@ -226,8 +216,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Moderate" />
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
+            </com.google.android.material.chip.ChipGroup>
 
             <!-- Recommendations Header -->
             <TextView
@@ -235,13 +224,41 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="8dp"
-                android:fontFamily="@font/nunito"
                 android:text="Recommended Foods &amp; Nutrients"
                 android:textColor="@color/deep_plum"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
 
             <!-- Recommendations RecyclerView -->
+            <ProgressBar
+                android:id="@+id/progress_nutrition"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_nutrition_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="@color/text_secondary"
+                android:visibility="gone"
+                android:textAppearance="@style/TextAppearance.Mahila.Supporting" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_retry_nutrition"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="6dp"
+                android:text="Try again"
+                android:visibility="gone"
+                android:textAppearance="@style/TextAppearance.Mahila.Button" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_nutrition"
                 android:layout_width="match_parent"
@@ -253,12 +270,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:fontFamily="@font/nunito"
                 android:gravity="center"
                 android:text="No recommendations found matching your active filters."
                 android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                android:visibility="gone" />
+                android:visibility="gone" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

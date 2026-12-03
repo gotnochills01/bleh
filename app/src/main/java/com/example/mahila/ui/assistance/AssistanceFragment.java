@@ -32,6 +32,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ public class AssistanceFragment extends Fragment {
     private FusedLocationProviderClient fusedLocationClient;
     private String currentCategoryFilter = "All Facilities";
     private int currentTipIndex = 0;
+    private boolean checklistSignInNoticeShown;
 
     private final List<HealthTip> healthTips = new ArrayList<>();
 
@@ -241,8 +243,9 @@ public class AssistanceFragment extends Fragment {
 
     private void setupChecklistSection() {
         checklistAdapter = new HealthChecklistAdapter(requireContext(), (item, isChecked) -> {
-            checklistManager.setItemCompleted(item.getId(), isChecked);
-            updateChecklistUI();
+            checklistManager.setItemCompleted(item.getId(), isChecked,
+                    this::updateChecklistUI,
+                    message -> { if (isAdded()) Toast.makeText(requireContext(), "Checklist could not be saved to your account", Toast.LENGTH_LONG).show(); });
         });
 
         rvHealthChecklist.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -250,9 +253,8 @@ public class AssistanceFragment extends Fragment {
 
         if (btnResetChecklist != null) {
             btnResetChecklist.setOnClickListener(v -> {
-                checklistManager.resetDailyChecklist();
-                updateChecklistUI();
-                Toast.makeText(requireContext(), "Daily checklist reset successfully!", Toast.LENGTH_SHORT).show();
+                checklistManager.resetDailyChecklist(this::updateChecklistUI,
+                        message -> { if (isAdded()) Toast.makeText(requireContext(), "Checklist could not be reset on the server", Toast.LENGTH_LONG).show(); });
             });
         }
 
@@ -260,18 +262,22 @@ public class AssistanceFragment extends Fragment {
     }
 
     private void updateChecklistUI() {
-        List<ChecklistItem> items = checklistManager.getChecklist();
-        checklistAdapter.setItems(items);
-
-        int count = checklistManager.getCompletedCount(items);
-        int percentage = checklistManager.getProgressPercentage(items);
-
-        if (tvChecklistProgress != null) {
-            tvChecklistProgress.setText(percentage + "% Completed • " + count + " of " + items.size() + " daily tasks");
-        }
-        if (progressChecklist != null) {
-            progressChecklist.setProgress(percentage, true);
-        }
+        checklistManager.getChecklist(items -> {
+            if (!isAdded()) return;
+            checklistAdapter.setItems(items);
+            int count = checklistManager.getCompletedCount(items);
+            int percentage = checklistManager.getProgressPercentage(items);
+            if (tvChecklistProgress != null) tvChecklistProgress.setText(percentage + "% Completed • " + count + " of " + items.size() + " daily tasks");
+            if (progressChecklist != null) progressChecklist.setProgress(percentage, true);
+        }, message -> {
+            if (!isAdded() || checklistSignInNoticeShown) return;
+            checklistSignInNoticeShown = true;
+            View anchor = requireActivity().findViewById(R.id.bottom_navigation);
+            Snackbar notice = Snackbar.make(rvHealthChecklist,
+                    "Sign in and connect to load your saved checklist", Snackbar.LENGTH_SHORT);
+            if (anchor != null) notice.setAnchorView(anchor);
+            notice.show();
+        });
     }
 
     private void setupGovSchemesSection() {

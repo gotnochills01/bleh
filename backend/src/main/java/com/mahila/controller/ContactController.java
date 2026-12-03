@@ -26,8 +26,13 @@ public class ContactController {
         return ResponseEntity.ok(contactService.saveContact(authentication.getName(), dto));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ContactDTO> updateContact(Authentication authentication, @PathVariable Long id, @RequestBody ContactDTO dto) {
+        return ResponseEntity.ok(contactService.updateContact(authentication.getName(), id, dto));
+    }
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteContact(Authentication authentication, @PathVariable Long id) {
+    public ResponseEntity<Void> deleteContact(Authentication authentication, @PathVariable("id") Long id) {
         contactService.deleteContact(authentication.getName(), id);
         return ResponseEntity.ok().build();
     }

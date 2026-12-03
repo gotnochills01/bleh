@@ -27,12 +27,12 @@ public class AppointmentController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AppointmentDTO> updateAppointment(Authentication authentication, @PathVariable Long id, @RequestBody AppointmentDTO dto) {
+    public ResponseEntity<AppointmentDTO> updateAppointment(Authentication authentication, @PathVariable("id") Long id, @RequestBody AppointmentDTO dto) {
         return ResponseEntity.ok(appointmentService.updateAppointment(authentication.getName(), id, dto));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAppointment(Authentication authentication, @PathVariable Long id) {
+    public ResponseEntity<Void> deleteAppointment(Authentication authentication, @PathVariable("id") Long id) {
         appointmentService.deleteAppointment(authentication.getName(), id);
         return ResponseEntity.ok().build();
     }

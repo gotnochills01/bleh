@@ -34,7 +34,7 @@
                     android:id="@+id/tv_header_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Mahila Care – Your Health, Our Priority 💗"
+                    android:text="Mahila Care – Your Health, Our Priority"
                     android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                     android:textColor="?attr/colorOnPrimaryContainer"
                     android:textStyle="bold" />
@@ -69,7 +69,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Find Healthcare Centres 🏥"
+                    android:text="Find Healthcare Centres"
                     android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
@@ -114,9 +114,8 @@
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:text="Search Healthcare Centres"
-                        android:textSize="12sp"
                         app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_search" />
+                        app:icon="@drawable/ic_search" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_use_current_location"
@@ -125,9 +124,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:text="Use GPS"
-                        android:textSize="12sp"
                         app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_nav_assistance" />
+                        app:icon="@drawable/ic_nav_assistance" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
                 </LinearLayout>
 
                 <!-- Facility Category Filters -->
@@ -210,7 +208,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🔍 No Healthcare Facilities Found"
+                        android:text="No Healthcare Facilities Found"
                         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                         android:textColor="?attr/colorOnSurface"
                         android:textStyle="bold" />
@@ -253,7 +251,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="My Health Checklist ✅"
+                        android:text="My Health Checklist"
                         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                         android:textColor="?attr/colorOnSurface"
                         android:textStyle="bold" />
@@ -264,8 +262,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Reset Daily"
-                        android:textSize="12sp"
-                        app:icon="@drawable/ic_reset" />
+                        app:icon="@drawable/ic_reset" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
                 </LinearLayout>
 
                 <!-- Daily Progress Indicator -->
@@ -318,7 +315,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Government Health Support 🏛️"
+                    android:text="Government Health Support"
                     android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
@@ -360,7 +357,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Emergency Contacts &amp; Helplines 🚨"
+                    android:text="Emergency Contacts &amp; Helplines"
                     android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                     android:textColor="?attr/colorError"
                     android:textStyle="bold" />
@@ -408,7 +405,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Today's Health Tip 💡"
+                        android:text="Today's Health Tip"
                         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                         android:textColor="?attr/colorOnSecondaryContainer"
                         android:textStyle="bold" />
@@ -419,8 +416,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Menstrual Hygiene"
-                        android:textSize="11sp"
-                        app:chipMinHeight="28dp" />
+                        app:chipMinHeight="28dp" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
                 </LinearLayout>
 
                 <TextView
@@ -450,8 +446,7 @@
                     android:layout_gravity="end"
                     android:layout_marginTop="12dp"
                     android:text="Explore Next Tip"
-                    android:textSize="12sp"
-                    app:cornerRadius="12dp" />
+                    app:cornerRadius="12dp" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

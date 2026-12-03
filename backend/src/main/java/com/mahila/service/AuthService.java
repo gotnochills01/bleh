@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuthService {
@@ -29,6 +31,9 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(AuthRequest request) {
+        if (request.getName() == null || request.getName().isBlank() || request.getName().length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid registration request.");
+        }
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already registered!");
         }
@@ -43,7 +48,7 @@ public class AuthService {
 
         HealthProfile profile = HealthProfile.builder()
                 .user(user)
-                .age(request.getAge() != null ? request.getAge() : 25)
+                .age(request.getAge())
                 .averageCycleLength(28)
                 .averagePeriodLength(5)
                 .preferredLanguage("en")

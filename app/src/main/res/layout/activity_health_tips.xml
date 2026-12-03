@@ -5,7 +5,7 @@
     android:id="@+id/health_tips_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_ivory"
+    android:background="?attr/colorSurface"
     tools:context=".HealthTipsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -37,6 +37,7 @@
             android:orientation="vertical"
             android:padding="20dp">
 
+            <!-- Tip 1 -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_tip_hydrated"
                 android:layout_width="match_parent"
@@ -44,39 +45,35 @@
                 android:layout_marginBottom="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/white"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
-                app:strokeColor="@color/warm_sand"
+                app:strokeColor="?attr/colorOutlineVariant"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="20dp">
-
                     <TextView
                         android:id="@+id/text_tip_hydrated_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Stay hydrated"
-                        android:fontFamily="@font/nunito"
-                        android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/deep_plum" />
-
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/nunito"
-                        android:textSize="14sp"
                         android:text="Sip water through the day, especially during your period, to help with fatigue and bloating."
-                        android:textColor="@color/text_body" />
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Tip 2 -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_tip_movement"
                 android:layout_width="match_parent"
@@ -84,77 +81,394 @@
                 android:layout_marginBottom="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/white"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
-                app:strokeColor="@color/warm_sand"
+                app:strokeColor="?attr/colorOutlineVariant"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="20dp">
-
                     <TextView
                         android:id="@+id/text_tip_movement_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Gentle movement"
-                        android:fontFamily="@font/nunito"
-                        android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/deep_plum" />
-
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/nunito"
-                        android:textSize="14sp"
                         android:text="A short walk or light stretching can ease cramps and lift your mood."
-                        android:textColor="@color/text_body" />
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Tip 3 -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_tip_rest"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/white"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
-                app:strokeColor="@color/warm_sand"
+                app:strokeColor="?attr/colorOutlineVariant"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="20dp">
-
                     <TextView
                         android:id="@+id/text_tip_rest_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Rest when you need it"
-                        android:fontFamily="@font/nunito"
-                        android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/deep_plum" />
-
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/nunito"
-                        android:textSize="14sp"
                         android:text="Protect sleep and take breaks. Rest is part of staying well, not a setback."
-                        android:textColor="@color/text_body" />
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 4 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_hygiene"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_hygiene_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Period hygiene"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Change pads, tampons, or empty menstrual cups every 4 to 6 hours to maintain comfort and prevent irritation."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 5 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_nutrition"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_nutrition_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Balanced nutrition &amp; iron"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Include iron-rich foods like leafy greens, beans, and lentils along with vitamin C to support energy levels."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 6 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_cramps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_cramps_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Managing cramps safely"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Apply a warm heating pad to your lower abdomen or practice gentle breathing exercises to relieve muscular tension."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 7 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_tracking"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_tracking_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tracking periods &amp; symptoms"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Log your cycle start dates, flow, and daily moods to better understand your personal cycle patterns."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 8 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_emotional"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_emotional_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Emotional wellbeing"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Be kind to yourself on high-stress days. Journaling, meditation, or talking with a trusted friend can help support mental health."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 9 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_medical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_medical_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="When to seek medical advice"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Consult a healthcare professional if you experience severe pain that disrupts daily life, very heavy bleeding, or sudden cycle irregularities."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 10 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_warmth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_warmth_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Warmth &amp; relaxation"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Warm herbal teas such as chamomile or ginger can promote relaxation and soothe digestive comfort during your period."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 11 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_skincare"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_skincare_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Skin &amp; self-care"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Hormonal shifts can affect skin sensitivity. Maintain a gentle skincare routine and prioritize stress-free downtime."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tip 12 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_tip_sleep"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="0dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <TextView
+                        android:id="@+id/text_tip_sleep_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Consistent sleep schedule"
+                        android:textStyle="bold"
+                        android:textColor="@color/deep_plum"
+                        android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Aim for 7 to 9 hours of quality sleep each night to help regulate hormones and support overall immune health."
+                        android:textColor="@color/text_body"
+                        android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

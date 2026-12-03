@@ -23,6 +23,9 @@
     <color name="sage_green">#4DB6AC</color>
     <color name="warm_sand">#E9F0F0</color>
     <color name="text_body">#0E1D1D</color>
+    <!-- Header uses a light branded gradient in both themes, so keep its text dark in both. -->
+    <color name="drawer_header_text">#0E1D1D</color>
+    <color name="drawer_header_secondary">#3F4948</color>
 
     <!-- Teal & Mint Approved Color System (Light) -->
     <!-- Canvas & Background -->
@@ -65,7 +68,6 @@
     <color name="md_theme_light_onSurfaceVariant">#3F4948</color>
     <color name="md_theme_light_outline">#6F7979</color>
     <color name="md_theme_light_outlineVariant">#BEC8C7</color>
-    <color name="bottom_nav_tint">#006A6A</color>
 
     <!-- Teal & Mint Color System (Dark) -->
     <color name="md_theme_dark_background">#0E1515</color>

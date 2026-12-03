@@ -14,6 +14,7 @@ public class AnalyticsDTO {
     private Double averagePeriodDuration;
     private String cycleRegularity; // "Regular (±2 days)", "Irregular"
     private String dataCompletenessStatus; // "INSUFFICIENT", "MODERATE", "ROBUST"
+    private String completenessExplanation;
     private String mostCommonSymptom;
     private String mostCommonMood;
     private Integer totalCyclesTracked;

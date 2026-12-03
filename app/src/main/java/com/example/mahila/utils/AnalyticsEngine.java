@@ -8,7 +8,9 @@ public class AnalyticsEngine {
         public int totalCycles;
         public double averageCycleLength;
         public double averagePeriodDuration;
+        public boolean hasPeriodDurationData;
         public boolean isIrregular;
+        public boolean hasReliableCycleEstimate;
         public String completenessStatus; // "INSUFFICIENT", "MODERATE", "ROBUST"
         public String completenessExplanation;
         public Map<String, Integer> symptomFrequencies = new LinkedHashMap<>();
@@ -17,6 +19,7 @@ public class AnalyticsEngine {
         public List<String> neutralSymptomSummaries = new ArrayList<>();
         public List<String> foodAssociationObservations = new ArrayList<>();
         public List<String> personalizedRecommendations = new ArrayList<>();
+        public List<Integer> cycleLengthHistory = new ArrayList<>();
 
         public AnalyticsResult() {}
     }
@@ -51,60 +54,62 @@ public class AnalyticsEngine {
 
     public static AnalyticsResult processAnalytics(List<Long> periodHistoryMillis, List<SymptomRecord> symptoms, List<MoodRecord> moods, List<Integer> painScales,
                                                 String healthPreferences, String diagnosedConditions) {
+        return processAnalytics(periodHistoryMillis, null, symptoms, moods, painScales, healthPreferences, diagnosedConditions);
+    }
+
+    public static AnalyticsResult processAnalytics(List<Long> periodHistoryMillis, List<Long> periodDurationsDays,
+                                                List<SymptomRecord> symptoms, List<MoodRecord> moods, List<Integer> painScales,
+                                                String healthPreferences, String diagnosedConditions) {
         AnalyticsResult result = new AnalyticsResult();
 
         // 1. Cycle & History Analytics
-        if (periodHistoryMillis == null || periodHistoryMillis.isEmpty()) {
+        List<Long> episodeStarts = normalizePeriodEpisodes(periodHistoryMillis);
+        List<Long> validGaps = new ArrayList<>();
+        for (int i = 0; i + 1 < episodeStarts.size(); i++) {
+            long gap = (episodeStarts.get(i) - episodeStarts.get(i + 1)) / 86400000L;
+            if (gap >= 15 && gap <= 60) { validGaps.add(gap); result.cycleLengthHistory.add((int) gap); }
+        }
+        if (validGaps.size() < 2) {
             result.totalCycles = 0;
-            result.averageCycleLength = 28.0;
-            result.averagePeriodDuration = 5.0;
+            result.averageCycleLength = 0.0;
+            result.averagePeriodDuration = 0.0;
             result.isIrregular = false;
             result.completenessStatus = "INSUFFICIENT";
-            result.completenessExplanation = "No cycles recorded yet. Log at least 1-2 periods to unlock health pattern insights.";
+            result.completenessExplanation = episodeStarts.isEmpty()
+                    ? "No valid period start dates are recorded yet. Log period starts to build your history."
+                    : "Your recorded dates do not yet show two typical cycle intervals. Dates less than 15 days apart may be daily flow entries or need review. No cycle estimate is shown; your saved records were not changed.";
         } else {
-            result.totalCycles = periodHistoryMillis.size();
-            if (result.totalCycles == 1) {
-                result.completenessStatus = "MODERATE";
-                result.completenessExplanation = "1 cycle logged. Predictions use standard averages until more cycles are recorded.";
-                result.averageCycleLength = 28.0;
-                result.averagePeriodDuration = 5.0;
-                result.isIrregular = false;
-            } else {
-                result.completenessStatus = result.totalCycles >= 3 ? "ROBUST" : "MODERATE";
-                result.completenessExplanation = result.totalCycles >= 3 ?
-                        "Robust data available (" + result.totalCycles + " cycles). Trends are calculated with high confidence." :
-                        "2 cycles logged. Predictions refine as additional cycles are recorded.";
+            result.totalCycles = episodeStarts.size();
+            result.completenessStatus = validGaps.size() >= 3 ? "ROBUST" : "MODERATE";
+            StringBuilder intervalSummary = new StringBuilder();
+            for (int i = 0; i < result.cycleLengthHistory.size(); i++) {
+                if (i > 0) intervalSummary.append(", ");
+                intervalSummary.append(result.cycleLengthHistory.get(i)).append(" days");
+            }
+            result.completenessExplanation = validGaps.size() >= 3
+                    ? "Cycle trends use " + validGaps.size() + " valid intervals between distinct period starts (" + intervalSummary + ")."
+                    : "Two recorded intervals (" + intervalSummary + ") average "
+                    + String.format(Locale.getDefault(), "%.1f", (double) validGaps.stream().mapToLong(Long::longValue).sum() / validGaps.size())
+                    + " days. This is an early estimate; record at least one more valid interval before assessing regularity.";
+            long total = 0;
+            for (Long gap : validGaps) total += gap;
+            result.averageCycleLength = (double) total / validGaps.size();
+            result.averagePeriodDuration = 0.0;
+            result.hasReliableCycleEstimate = true;
+            long maxVariance = 0;
+            for (Long gap : validGaps) maxVariance = Math.max(maxVariance, Math.abs(gap - Math.round(result.averageCycleLength)));
+            result.isIrregular = maxVariance > 4;
+        }
 
-                long totalGaps = 0;
-                int gapCount = 0;
-                long maxVariance = 0;
-
-                for (int i = 0; i < periodHistoryMillis.size() - 1; i++) {
-                    long prev = periodHistoryMillis.get(i);
-                    long next = periodHistoryMillis.get(i + 1);
-                    long gap = (prev - next) / (24L * 60 * 60 * 1000);
-                    if (gap >= 15 && gap <= 60) {
-                        totalGaps += gap;
-                        gapCount++;
-                    }
-                }
-
-                if (gapCount > 0) {
-                    result.averageCycleLength = (double) totalGaps / gapCount;
-                    for (int i = 0; i < periodHistoryMillis.size() - 1; i++) {
-                        long gap = (periodHistoryMillis.get(i) - periodHistoryMillis.get(i + 1)) / (24L * 60 * 60 * 1000);
-                        if (gap >= 15 && gap <= 60) {
-                            long variance = Math.abs(gap - (long) result.averageCycleLength);
-                            if (variance > maxVariance) maxVariance = variance;
-                        }
-                    }
-                    if (maxVariance > 4) {
-                        result.isIrregular = true;
-                    }
-                } else {
-                    result.averageCycleLength = 28.0;
-                }
-                result.averagePeriodDuration = 5.0; // Default standard period length
+        if (periodDurationsDays != null) {
+            double sum = 0;
+            int count = 0;
+            for (Long duration : periodDurationsDays) {
+                if (duration != null && duration >= 1 && duration <= 14) { sum += duration; count++; }
+            }
+            if (count > 0) {
+                result.averagePeriodDuration = sum / count;
+                result.hasPeriodDurationData = true;
             }
         }
 
@@ -120,7 +125,7 @@ public class AnalyticsEngine {
             for (Map.Entry<String, Integer> entry : result.symptomFrequencies.entrySet()) {
                 String symptom = entry.getKey();
                 int count = entry.getValue();
-                result.neutralSymptomSummaries.add("You recorded " + symptom + " on " + count + " of your logged tracking entries.");
+                    result.neutralSymptomSummaries.add("You logged " + symptom + " " + count + " times.");
             }
         }
 
@@ -144,19 +149,80 @@ public class AnalyticsEngine {
                 }
             }
             result.averagePainScale = count > 0 ? (totalPain / count) : 0.0;
+            if (count > 0) result.neutralSymptomSummaries.add(String.format(Locale.getDefault(), "Average logged period pain: %.1f out of 10 across %d entries.", result.averagePainScale, count));
         }
 
         // 4. Food & Symptom Neutral Associations
-        if (symptoms != null && symptoms.size() >= 3) {
-            result.foodAssociationObservations.add("Observed: Cramps and Bloating were logged most frequently during early menstrual days. (Observational pattern, not causation)");
-            result.foodAssociationObservations.add("Hydration Note: Water intake logs correlate with reported lower pain severity scores across 4 entries.");
-        } else {
-            result.foodAssociationObservations.add("Insufficient data to display food or dietary association patterns. Log additional symptoms and meals to build observational trends.");
-        }
+        addCycleComparison(result, periodHistoryMillis, symptoms);
+        result.foodAssociationObservations.add("Food and meal history is not recorded, so no food-related pattern can be calculated yet.");
 
         result.personalizedRecommendations = buildPersonalizedRecommendations(periodHistoryMillis, symptoms, moods, painScales,
                 healthPreferences, diagnosedConditions, result);
         return result;
+    }
+
+    private static void addCycleComparison(AnalyticsResult result, List<Long> periods, List<SymptomRecord> symptoms) {
+        List<Long> starts = normalizePeriodEpisodes(periods);
+        if (starts.size() < 3 || symptoms == null || symptoms.isEmpty()) {
+            result.foodAssociationObservations.add("Cycle-to-cycle symptom changes need at least three distinct period starts and dated symptom entries.");
+            return;
+        }
+        long recentStart = starts.get(0), recentEnd = starts.get(1);
+        long priorStart = starts.get(1), priorEnd = starts.get(2);
+        Map<String, Integer> recent = new LinkedHashMap<>(), prior = new LinkedHashMap<>();
+        for (SymptomRecord symptom : symptoms) {
+            if (symptom == null || symptom.name == null || symptom.date == null || symptom.date.length() < 10) continue;
+            try {
+                java.util.Date parsed = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(symptom.date.substring(0, 10));
+                if (parsed == null) continue;
+                Calendar date = Calendar.getInstance(); date.setTime(parsed); date.set(Calendar.HOUR_OF_DAY, 0); date.set(Calendar.MINUTE, 0); date.set(Calendar.SECOND, 0); date.set(Calendar.MILLISECOND, 0);
+                long time = date.getTimeInMillis();
+                if (time >= recentEnd && time < recentStart) recent.merge(capitalizeWords(symptom.name), 1, Integer::sum);
+                else if (time >= priorEnd && time < priorStart) prior.merge(capitalizeWords(symptom.name), 1, Integer::sum);
+            } catch (Exception ignored) {}
+        }
+        if (recent.isEmpty() && prior.isEmpty()) {
+            result.foodAssociationObservations.add("No dated symptoms fell within the two most recent cycle intervals, so there is no cycle-to-cycle comparison yet.");
+            return;
+        }
+        Set<String> names = new LinkedHashSet<>(); names.addAll(recent.keySet()); names.addAll(prior.keySet());
+        List<String> changes = new ArrayList<>();
+        for (String name : names) {
+            int now = recent.getOrDefault(name, 0), before = prior.getOrDefault(name, 0);
+            if (now != before) changes.add(name + ": " + before + " to " + now + " logged entries");
+        }
+        result.foodAssociationObservations.add(changes.isEmpty()
+                ? "Symptom counts were the same in the two latest recorded cycle intervals. This is an observation from your logs, not a prediction."
+                : "Between your two latest recorded cycle intervals, symptom counts changed: " + String.join("; ", changes) + ". This is an observation, not a cause or diagnosis.");
+    }
+
+    /** Collapses duplicate dates and runs of daily flow logs into period episodes without editing stored data. */
+    private static List<Long> normalizePeriodEpisodes(List<Long> rawDates) {
+        List<Long> days = new ArrayList<>();
+        if (rawDates != null) {
+            Calendar today = Calendar.getInstance();
+            today.set(Calendar.HOUR_OF_DAY, 0); today.set(Calendar.MINUTE, 0); today.set(Calendar.SECOND, 0); today.set(Calendar.MILLISECOND, 0);
+            long todayMillis = today.getTimeInMillis();
+            for (Long value : rawDates) {
+                if (value == null || value <= 0) continue;
+                Calendar date = Calendar.getInstance();
+                date.setTimeInMillis(value);
+                date.set(Calendar.HOUR_OF_DAY, 0); date.set(Calendar.MINUTE, 0); date.set(Calendar.SECOND, 0); date.set(Calendar.MILLISECOND, 0);
+                long day = date.getTimeInMillis();
+                if (day <= todayMillis && !days.contains(day)) days.add(day);
+            }
+        }
+        Collections.sort(days, Collections.reverseOrder());
+        List<Long> starts = new ArrayList<>();
+        if (days.isEmpty()) return starts;
+        long episodeStart = days.get(0);
+        for (int i = 1; i < days.size(); i++) {
+            long gap = (episodeStart - days.get(i)) / 86400000L;
+            if (gap <= 7) episodeStart = days.get(i);
+            else { starts.add(episodeStart); episodeStart = days.get(i); }
+        }
+        starts.add(episodeStart);
+        return starts;
     }
 
     private static List<String> buildPersonalizedRecommendations(List<Long> periodHistoryMillis, List<SymptomRecord> symptoms,
@@ -167,20 +233,16 @@ public class AnalyticsEngine {
 
         if (periodHistoryMillis == null || periodHistoryMillis.isEmpty()) {
             recommendations.add("Log your period start dates to build a cycle pattern. Once you have a few cycles, Mahila can suggest general phase-aware wellness habits.");
-            recommendations.add("Track symptoms and mood changes as you go. The recommendations become more useful when your history is fuller, but they remain educational guidance only.");
-            return recommendations;
         }
 
         if (result.isIrregular) {
             recommendations.add("Your recent cycle timing varies more than a typical 28-day rhythm. Treat this as an estimate and keep logging dates, symptoms, and pain so patterns become clearer over time.");
         }
 
-        String phase = "your cycle";
-        if (!periodHistoryMillis.isEmpty()) {
+        if ("ROBUST".equals(result.completenessStatus) && result.hasReliableCycleEstimate && !periodHistoryMillis.isEmpty()) {
             CycleCalculator.CycleInfo cycleInfo = CycleCalculator.calculateCycleInfoFromHistory(periodHistoryMillis, 28);
-            if (cycleInfo != null && cycleInfo.currentPhase != null && !"No History Recorded".equals(cycleInfo.currentPhase)) {
-                phase = cycleInfo.currentPhase;
-                recommendations.add("Based on your logged dates, your current phase appears to be " + phase.toLowerCase() + ". Aim for hydration, balanced meals, and a routine that supports rest and gentle movement.");
+            if (cycleInfo != null && cycleInfo.hasSufficientHistory && cycleInfo.currentPhase != null) {
+                recommendations.add("Your logged starts suggest " + cycleInfo.currentPhase.toLowerCase() + " now. This estimate uses your saved cycle dates and can shift as you add history.");
             }
         }
 
@@ -203,12 +265,15 @@ public class AnalyticsEngine {
                     }
                 }
 
-                if (topSymptom.equalsIgnoreCase("Cramps") || topSymptom.equalsIgnoreCase("Bloating") || topSymptom.equalsIgnoreCase("Backache")) {
-                    recommendations.add("Cramps and bloating were logged in your recent entries. Gentle movement, warm compresses, and steady hydration can help some people feel more comfortable, but this is not a treatment plan.");
-                } else if (topSymptom.equalsIgnoreCase("Fatigue") || topSymptom.equalsIgnoreCase("Headache") || topSymptom.equalsIgnoreCase("Mood Swings")) {
-                    recommendations.add("Fatigue, headaches, or mood shifts are worth watching across your cycle. A regular sleep routine, hydration, and balanced meals are general supports to try rather than a diagnosis.");
-                }
+                recommendations.add("You logged " + topSymptom + " most often (" + topCount + " entries). Consider noting when it occurs and whether it affects daily activities; this can make a clinician conversation more specific.");
             }
+        }
+
+        if (moods != null && !moods.isEmpty()) {
+            Map<String, Integer> counts = new LinkedHashMap<>();
+            for (MoodRecord mood : moods) if (mood != null && mood.type != null) counts.merge(capitalizeWords(mood.type), 1, Integer::sum);
+            Map.Entry<String, Integer> common = counts.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
+            if (common != null) recommendations.add("Your most logged mood is " + common.getKey() + " (" + common.getValue() + " entries). Keep tracking dates to see whether it repeats at a similar point in your cycle.");
         }
 
         if (painScales != null && !painScales.isEmpty()) {
@@ -239,8 +304,7 @@ public class AnalyticsEngine {
         }
 
         if (recommendations.isEmpty()) {
-            recommendations.add("Keep tracking period dates, symptoms, and mood changes so Mahila can offer more helpful health suggestions over time.");
-            recommendations.add("General wellness habits like hydration, balanced meals, and routine sleep remain useful even when there is limited data.");
+            recommendations.add("There is not enough recorded information for a personalized recommendation yet. Add dated period, symptom, or mood entries to build a useful pattern.");
         }
 
         return recommendations;

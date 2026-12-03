@@ -46,8 +46,8 @@ public class LoginActivity extends BaseActivity {
 
             Intent intent = new Intent(LoginActivity.this, MainActivity.class);
             intent.putExtra("guest_mode", true);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
-            finish();
         });
 
         txtSignup.setOnClickListener(v ->
@@ -103,8 +103,9 @@ public class LoginActivity extends BaseActivity {
                         appPreferences.setLoggedIn(true);
                         appPreferences.setCurrentUserEmail(email);
 
-                        startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                        finish();
+                        Intent mainIntent = new Intent(LoginActivity.this, MainActivity.class);
+                        mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(mainIntent);
                     } catch (Exception e) {
                         Toast.makeText(LoginActivity.this,
                                 getString(R.string.could_not_parse_login) + ": " + e.getMessage(),

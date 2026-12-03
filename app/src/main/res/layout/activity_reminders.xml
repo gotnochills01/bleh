@@ -4,7 +4,7 @@
     android:id="@+id/reminders_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_ivory"
+    android:background="?attr/colorSurface"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -34,9 +34,9 @@
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
-                app:strokeColor="@color/warm_sand"
+                app:strokeColor="?attr/colorOutlineVariant"
                 app:strokeWidth="1dp"
-                app:cardBackgroundColor="@color/white"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 android:layout_marginBottom="20dp">
 
                 <LinearLayout
@@ -60,19 +60,15 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Period Start Reminders"
-                                android:fontFamily="@font/nunito"
                                 android:textColor="@color/deep_plum"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.CardTitle"/>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Notify 2 days before estimated cycle start"
-                                android:fontFamily="@font/nunito"
-                                android:textSize="12sp"
                                 android:textColor="@color/text_secondary"
-                                android:layout_marginTop="2dp" />
+                                android:layout_marginTop="2dp" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
                         </LinearLayout>
 
                         <com.google.android.material.materialswitch.MaterialSwitch
@@ -104,19 +100,15 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Fertile Window Alerts"
-                                android:fontFamily="@font/nunito"
                                 android:textColor="@color/deep_plum"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.CardTitle"/>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Notify during estimated ovulation window"
-                                android:fontFamily="@font/nunito"
-                                android:textSize="12sp"
                                 android:textColor="@color/text_secondary"
-                                android:layout_marginTop="2dp" />
+                                android:layout_marginTop="2dp" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
                         </LinearLayout>
 
                         <com.google.android.material.materialswitch.MaterialSwitch
@@ -130,11 +122,9 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="💡 Calendar estimates are for guidance only and do not guarantee exact ovulation dates or serve as contraception."
-                        android:fontFamily="@font/nunito"
-                        android:textSize="11sp"
+                        android:text="Calendar estimates are for guidance only and do not guarantee exact ovulation dates or serve as contraception."
                         android:textColor="@color/text_secondary"
-                        android:layout_marginTop="12dp" />
+                        android:layout_marginTop="12dp" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -144,7 +134,7 @@
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
-                app:strokeColor="@color/warm_sand"
+                app:strokeColor="?attr/colorOutlineVariant"
                 app:strokeWidth="1dp"
                 app:cardBackgroundColor="@color/warm_sand"
                 android:layout_marginBottom="20dp">
@@ -159,11 +149,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Medication &amp; Health Alert"
-                        android:fontFamily="@font/nunito"
                         android:textColor="@color/deep_plum"
-                        android:textSize="16sp"
                         android:textStyle="bold"
-                        android:layout_marginBottom="12dp" />
+                        android:layout_marginBottom="12dp" android:textAppearance="@style/TextAppearance.Mahila.CardTitle"/>
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
@@ -179,8 +167,25 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_med_name"
                             android:layout_width="match_parent"
-                            android:layout_height="56dp"
-                            android:fontFamily="@font/nunito" />
+                            android:layout_height="56dp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:hint="Dosage (optional)" style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_marginBottom="10dp">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/et_med_dosage" android:layout_width="match_parent"
+                            android:layout_height="56dp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:hint="Frequency" style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_marginBottom="12dp">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/et_med_frequency" android:layout_width="match_parent"
+                            android:layout_height="56dp" android:text="Daily" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -188,7 +193,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:text="Schedule Medication Reminder"
-                        android:fontFamily="@font/nunito"
                         app:cornerRadius="14dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -198,27 +202,34 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Scheduled Health Reminders"
-                android:fontFamily="@font/nunito"
-                android:textSize="18sp"
                 android:textColor="@color/deep_plum"
                 android:textStyle="bold"
-                android:layout_marginBottom="10dp" />
+                android:layout_marginBottom="10dp" android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
 
             <TextView
                 android:id="@+id/tv_empty_reminders"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="No active medication reminders scheduled."
-                android:fontFamily="@font/nunito"
-                android:textSize="14sp"
                 android:textColor="@color/text_secondary"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="16dp" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
 
             <LinearLayout
                 android:id="@+id/container_meds_reminders"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
+
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Medication records" android:textColor="@color/deep_plum"
+                android:textStyle="bold" android:layout_marginTop="20dp" android:layout_marginBottom="8dp"
+                android:textAppearance="@style/TextAppearance.Mahila.SectionHeading" />
+            <TextView android:id="@+id/tv_empty_medications" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="No medication records saved."
+                android:textColor="@color/text_secondary" android:layout_marginBottom="10dp" />
+            <LinearLayout android:id="@+id/container_medications" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

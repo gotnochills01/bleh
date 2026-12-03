@@ -34,26 +34,24 @@ public class AnalyticsService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        List<Period> periods = periodRepository.findByUserIdOrderByStartDateDesc(user.getId());
-        List<Symptom> symptoms = symptomRepository.findByUserIdOrderByLoggedDateDesc(user.getId());
-        List<Mood> moods = moodRepository.findByUserIdOrderByLoggedDateDesc(user.getId());
+        List<Period> periods = periodRepository.findByUserIdAndIsDeletedFalseOrderByStartDateDesc(user.getId());
+        List<Symptom> symptoms = symptomRepository.findByUserIdAndIsDeletedFalseOrderByLoggedDateDesc(user.getId());
+        List<Mood> moods = moodRepository.findByUserIdAndIsDeletedFalseOrderByLoggedDateDesc(user.getId());
 
-        double avgCycleLength = 28.0;
-        double avgPeriodDuration = 5.0;
-        String regularity = "Regular (±2 days)";
+        double avgCycleLength = 0.0;
+        double avgPeriodDuration = 0.0;
+        String regularity = "Not assessed: record at least two valid intervals";
         String completeness = "INSUFFICIENT";
+        String completenessExplanation = "Log period start dates to build a cycle history. Summaries use only saved entries.";
         List<Integer> cycleHistory = new ArrayList<>();
 
-        if (periods.size() >= 3) {
-            completeness = "ROBUST";
-        } else if (periods.size() >= 1) {
-            completeness = "MODERATE";
-        }
+        List<java.time.LocalDate> episodeStarts = distinctPeriodStarts(periods);
 
         // Calculate period durations
         List<Long> durations = new ArrayList<>();
         for (Period p : periods) {
-            if (p.getStartDate() != null && p.getEndDate() != null) {
+            if (p.getStartDate() != null && !p.getStartDate().isAfter(java.time.LocalDate.now())
+                    && p.getEndDate() != null && !p.getEndDate().isAfter(java.time.LocalDate.now())) {
                 long dur = ChronoUnit.DAYS.between(p.getStartDate(), p.getEndDate()) + 1;
                 if (dur > 0 && dur <= 14) {
                     durations.add(dur);
@@ -61,26 +59,33 @@ public class AnalyticsService {
             }
         }
         if (!durations.isEmpty()) {
-            avgPeriodDuration = durations.stream().mapToLong(Long::longValue).average().orElse(5.0);
+            avgPeriodDuration = durations.stream().mapToLong(Long::longValue).average().orElse(0.0);
         }
 
         // Calculate cycle lengths
-        if (periods.size() >= 2) {
-            List<Long> gaps = new ArrayList<>();
-            for (int i = 0; i < periods.size() - 1; i++) {
-                long days = ChronoUnit.DAYS.between(periods.get(i + 1).getStartDate(), periods.get(i).getStartDate());
-                if (days >= 15 && days <= 60) {
-                    gaps.add(days);
-                    cycleHistory.add((int) days);
-                }
+        List<Long> gaps = new ArrayList<>();
+        for (int i = 0; i + 1 < episodeStarts.size(); i++) {
+            long days = ChronoUnit.DAYS.between(episodeStarts.get(i + 1), episodeStarts.get(i));
+            if (days >= 15 && days <= 60) {
+                gaps.add(days);
+                cycleHistory.add((int) days);
             }
-            if (!gaps.isEmpty()) {
-                double computedAvg = gaps.stream().mapToLong(Long::longValue).average().orElse(28.0);
-                avgCycleLength = computedAvg;
-                long variance = gaps.stream().mapToLong(g -> Math.abs(g - (long) computedAvg)).max().orElse(0L);
-                if (variance > 4) {
-                    regularity = "Irregular (High Variance)";
-                }
+        }
+        if (gaps.size() >= 2) {
+            completeness = gaps.size() >= 3 ? "ROBUST" : "MODERATE";
+            avgCycleLength = gaps.stream().mapToLong(Long::longValue).average().orElse(0.0);
+            double cycleAverage = avgCycleLength;
+            long variance = gaps.stream().mapToLong(g -> Math.abs(g - Math.round(cycleAverage))).max().orElse(0L);
+            String intervalSummary = String.join(", ", gaps.stream().map(g -> g + " days").toList());
+            if (gaps.size() < 3) {
+                regularity = "Not assessed: only two valid intervals; record at least one more";
+                completenessExplanation = "Two recorded intervals (" + intervalSummary + ") average "
+                        + String.format(Locale.ROOT, "%.1f", avgCycleLength)
+                        + " days. This is an early estimate; record at least one more valid interval before assessing regularity.";
+            } else {
+                regularity = variance > 4 ? "Variable recorded intervals" : "Relatively consistent recorded intervals";
+                completenessExplanation = "Cycle summaries use " + gaps.size()
+                        + " valid intervals between distinct period starts (" + intervalSummary + ").";
             }
         }
 
@@ -107,12 +112,35 @@ public class AnalyticsService {
                 .averagePeriodDuration(avgPeriodDuration)
                 .cycleRegularity(regularity)
                 .dataCompletenessStatus(completeness)
+                .completenessExplanation(completenessExplanation)
                 .mostCommonSymptom(topSymptom)
                 .mostCommonMood(topMood)
-                .totalCyclesTracked(periods.size())
+                .totalCyclesTracked(episodeStarts.size())
                 .cycleLengthHistory(cycleHistory)
                 .symptomFrequencies(symptomFreq)
                 .moodFrequencies(moodFreq)
                 .build();
+    }
+
+    /** Treat duplicate dates and adjacent daily flow entries as one bleeding episode. Does not alter stored periods. */
+    private List<java.time.LocalDate> distinctPeriodStarts(List<Period> periods) {
+        List<java.time.LocalDate> dates = periods.stream()
+                .filter(Objects::nonNull)
+                .map(Period::getStartDate)
+                .filter(Objects::nonNull)
+                .filter(date -> !date.isAfter(java.time.LocalDate.now()))
+                .distinct()
+                .sorted(Comparator.reverseOrder())
+                .toList();
+        List<java.time.LocalDate> starts = new ArrayList<>();
+        if (dates.isEmpty()) return starts;
+        java.time.LocalDate episodeStart = dates.get(0);
+        for (int i = 1; i < dates.size(); i++) {
+            long gap = ChronoUnit.DAYS.between(dates.get(i), episodeStart);
+            if (gap <= 7) episodeStart = dates.get(i);
+            else { starts.add(episodeStart); episodeStart = dates.get(i); }
+        }
+        starts.add(episodeStart);
+        return starts;
     }
 }

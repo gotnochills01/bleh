@@ -11,6 +11,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
@@ -20,6 +22,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.mahila.api.TokenManager;
+import com.example.mahila.api.ApiClient;
+import com.example.mahila.api.ApiService;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -37,20 +43,26 @@ public class EmergencyContactsActivity extends BaseActivity {
     private TextInputLayout phoneLayout;
     private TextInputEditText nameInput;
     private TextInputEditText phoneInput;
+    private Spinner relationshipSpinner;
+    private final String[] relationships={"OTHER","MOTHER","FATHER","PARTNER","FRIEND","DOCTOR","RELATIVE"};
     private MaterialButton saveButton;
     private LinearLayout contactsContainer;
     private TextView emptyText;
     private Long editingId = null;
+    private final List<ContactItem> serverContacts = new ArrayList<>();
 
     public static class ContactItem {
         public long id;
         public String name;
         public String phone;
+        public String category;
 
-        public ContactItem(long id, String name, String phone) {
+        public ContactItem(long id, String name, String phone) { this(id,name,phone,"OTHER"); }
+        public ContactItem(long id, String name, String phone, String category) {
             this.id = id;
             this.name = name;
             this.phone = phone;
+            this.category=category;
         }
     }
 
@@ -122,6 +134,8 @@ public class EmergencyContactsActivity extends BaseActivity {
         phoneLayout = findViewById(R.id.layout_contact_phone);
         nameInput = findViewById(R.id.input_contact_name);
         phoneInput = findViewById(R.id.input_contact_phone);
+        relationshipSpinner=findViewById(R.id.spinner_contact_relationship);
+        if(relationshipSpinner!=null){relationshipSpinner.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,relationships));}
         saveButton = findViewById(R.id.button_save_contact);
         contactsContainer = findViewById(R.id.saved_contacts_container);
         emptyText = findViewById(R.id.text_no_contacts);
@@ -153,29 +167,51 @@ public class EmergencyContactsActivity extends BaseActivity {
     }
 
     private List<ContactItem> getContactsForCurrentUser() {
-        List<ContactItem> list = new ArrayList<>();
-        String userEmail = getCurrentUserEmail();
-        if (userEmail == null || userEmail.isEmpty()) {
-            return list;
-        }
+        return new ArrayList<>(serverContacts);
+    }
 
-        Cursor cursor = dbHelper.getContacts(userEmail);
-        if (cursor != null) {
-            int idIndex = cursor.getColumnIndex(DatabaseHelper.KEY_ID);
-            int nameIndex = cursor.getColumnIndex(DatabaseHelper.KEY_CONTACT_NAME);
-            int phoneIndex = cursor.getColumnIndex(DatabaseHelper.KEY_CONTACT_PHONE);
+    private void refreshContacts() {
+        if (getCurrentUserEmail().isEmpty()) { serverContacts.clear(); renderContacts(); return; }
+        ApiClient.getRequest(this, ApiService.CONTACTS, new ApiClient.ApiCallback<String>() {
+            @Override public void onSuccess(String result) {
+                try {
+                    JSONArray rows = new JSONArray(result);
+                    serverContacts.clear();
+                    for (int i=0;i<rows.length();i++) {
+                        JSONObject row=rows.getJSONObject(i);
+                        serverContacts.add(new ContactItem(row.optLong("id"), row.optString("contactName"), row.optString("phoneNumber"),row.optString("category","OTHER")));
+                    }
+                    syncLegacyContacts();
+                    renderContacts();
+                } catch (Exception e) { Toast.makeText(EmergencyContactsActivity.this, "Could not read contacts from server", Toast.LENGTH_SHORT).show(); }
+            }
+            @Override public void onError(String message) {
+                serverContacts.clear();
+                String email=getCurrentUserEmail();
+                try (Cursor cursor=dbHelper.getContacts(email)) {
+                    while(cursor!=null && cursor.moveToNext()) serverContacts.add(new ContactItem(cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.KEY_ID)),cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.KEY_CONTACT_NAME)),cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.KEY_CONTACT_PHONE))));
+                } catch(Exception ignored) { }
+                renderContacts();
+                Toast.makeText(EmergencyContactsActivity.this, "Contacts could not be refreshed from server: " + message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
 
-            while (cursor.moveToNext()) {
-                long id = idIndex != -1 ? cursor.getLong(idIndex) : -1;
-                String name = nameIndex != -1 ? cursor.getString(nameIndex) : "";
-                String phone = phoneIndex != -1 ? cursor.getString(phoneIndex) : "";
-                if (name != null && phone != null) {
-                    list.add(new ContactItem(id, name, phone));
+    private void syncLegacyContacts() {
+        String email=getCurrentUserEmail(); if(email.isEmpty()) return;
+        try(Cursor cursor=dbHelper.getContacts(email)) {
+            if(cursor==null) return;
+            while(cursor.moveToNext()) {
+                String name=cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.KEY_CONTACT_NAME));
+                String phone=cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.KEY_CONTACT_PHONE));
+                boolean exists=false; for(ContactItem c:serverContacts) if(c.phone.replaceAll("\\D","").equals(phone.replaceAll("\\D",""))){exists=true;break;}
+                if(!exists && name!=null && phone!=null) {
+                    String stableId=java.util.UUID.nameUUIDFromBytes((email+":"+phone.replaceAll("\\D","")).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+                    JSONObject payload=new JSONObject().put("contactName",name).put("phoneNumber",phone).put("category","OTHER").put("clientRecordId",stableId);
+                    ApiClient.postRequest(this,ApiService.CONTACTS,payload,new ApiClient.ApiCallback<String>(){@Override public void onSuccess(String r){refreshContacts();}@Override public void onError(String e){android.util.Log.w("EmergencyContacts","Legacy contact sync failed: "+e);}});
                 }
             }
-            cursor.close();
-        }
-        return list;
+        } catch(Exception e) { android.util.Log.w("EmergencyContacts","Legacy contact scan failed",e); }
     }
 
     private void saveContact() {
@@ -212,29 +248,28 @@ public class EmergencyContactsActivity extends BaseActivity {
                 }
             }
 
-        boolean success;
-        if (editingId == null) {
-            success = dbHelper.saveContact(userEmail, name, phone, false);
-            if (success) {
-                Toast.makeText(this, getString(R.string.contact_saved_local), Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, getString(R.string.contact_save_failed), Toast.LENGTH_SHORT).show();
-            }
-        } else {
-            success = dbHelper.updateContact(editingId, userEmail, name, phone);
-            if (success) {
-                Toast.makeText(this, getString(R.string.contact_updated_local), Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, getString(R.string.contact_update_failed), Toast.LENGTH_SHORT).show();
-            }
-            editingId = null;
-            if (saveButton != null) saveButton.setText(R.string.save_contact);
-            if (phoneInput != null) phoneInput.setText("");
-            showContacts();
-        }
+        try {
+            String category=relationshipSpinner!=null?relationships[relationshipSpinner.getSelectedItemPosition()] : "OTHER";
+            JSONObject body = new JSONObject().put("contactName", name).put("phoneNumber", phone).put("category", category).put("isFavorite", false);
+            boolean updating = editingId != null;
+            ApiClient.ApiCallback<String> callback = new ApiClient.ApiCallback<String>() {
+                @Override public void onSuccess(String response) {
+                    Toast.makeText(EmergencyContactsActivity.this, updating ? R.string.contact_updated_local : R.string.contact_saved_local, Toast.LENGTH_SHORT).show();
+                    editingId = null; if (saveButton != null) saveButton.setText(R.string.save_contact);
+                    if (nameInput != null) nameInput.setText(""); if (phoneInput != null) phoneInput.setText(""); refreshContacts();
+                }
+                @Override public void onError(String message) { Toast.makeText(EmergencyContactsActivity.this, "Contact was not saved: " + message, Toast.LENGTH_LONG).show(); }
+            };
+            if (updating) ApiClient.putRequest(this, ApiService.CONTACTS + "/" + editingId, body, callback);
+            else ApiClient.postRequest(this, ApiService.CONTACTS, body, callback);
+        } catch (Exception e) { Toast.makeText(this, "Contact could not be prepared", Toast.LENGTH_SHORT).show(); }
     }
 
     private void showContacts() {
+        refreshContacts();
+    }
+
+    private void renderContacts() {
         if (contactsContainer == null) return;
         contactsContainer.removeAllViews();
 
@@ -253,7 +288,7 @@ public class EmergencyContactsActivity extends BaseActivity {
             MaterialButton deleteButton = item.findViewById(R.id.button_delete_contact);
 
             if (nameView != null) nameView.setText(contact.name);
-            if (phoneView != null) phoneView.setText(contact.phone);
+            if (phoneView != null) phoneView.setText(contact.phone + " · " + contact.category);
 
             if (callButton != null) callButton.setOnClickListener(v -> openDialer(contact.phone));
             if (editButton != null) editButton.setOnClickListener(v -> startEdit(contact));
@@ -288,20 +323,16 @@ public class EmergencyContactsActivity extends BaseActivity {
         if (phoneLayout != null) phoneLayout.setError(null);
         if (nameInput != null) nameInput.setText(contact.name);
         if (phoneInput != null) phoneInput.setText(contact.phone);
+        if(relationshipSpinner!=null){for(int i=0;i<relationships.length;i++)if(relationships[i].equalsIgnoreCase(contact.category)){relationshipSpinner.setSelection(i);break;}}
         if (saveButton != null) saveButton.setText("Update Contact");
         if (nameInput != null) nameInput.requestFocus();
     }
 
     private void deleteContact(long id) {
-        String userEmail = getCurrentUserEmail();
-        if (userEmail != null && !userEmail.isEmpty()) {
-            boolean deleted = dbHelper.deleteContact(id, userEmail);
-            if (!deleted) {
-                Toast.makeText(this, getString(R.string.contact_delete_failed), Toast.LENGTH_SHORT).show();
-                return;
-            }
-        }
-
+        ApiClient.deleteRequest(this, ApiService.CONTACTS + "/" + id, new ApiClient.ApiCallback<String>() {
+            @Override public void onSuccess(String response) { refreshContacts(); Toast.makeText(EmergencyContactsActivity.this, R.string.contact_deleted, Toast.LENGTH_SHORT).show(); }
+            @Override public void onError(String message) { Toast.makeText(EmergencyContactsActivity.this, "Contact was not deleted: " + message, Toast.LENGTH_LONG).show(); }
+        });
         if (editingId != null && editingId == id) {
             editingId = null;
             if (nameInput != null) nameInput.setText("");
@@ -309,8 +340,6 @@ public class EmergencyContactsActivity extends BaseActivity {
             if (saveButton != null) saveButton.setText(R.string.save_contact);
         }
 
-        showContacts();
-        Toast.makeText(this, getString(R.string.contact_deleted), Toast.LENGTH_SHORT).show();
     }
 
     private String textOf(TextInputEditText input) {

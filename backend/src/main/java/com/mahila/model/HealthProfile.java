@@ -23,7 +23,7 @@ public class HealthProfile {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    @Column(nullable = false)
+    @Column
     private Integer age;
 
     @Column(name = "date_of_birth")
@@ -43,6 +43,9 @@ public class HealthProfile {
 
     @Column(name = "emergency_medical_notes", columnDefinition = "TEXT")
     private String emergencyMedicalNotes;
+
+    @Column(name = "diagnosed_conditions", columnDefinition = "TEXT")
+    private String diagnosedConditions;
 
     @Builder.Default
     @Column(name = "average_cycle_length")

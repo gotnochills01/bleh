@@ -5,6 +5,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -15,7 +16,7 @@ public class AnalyticsEngineTest {
     public void testEmptyDataProcessing() {
         AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(null, null, null, null);
         assertEquals(0, result.totalCycles);
-        assertEquals(28.0, result.averageCycleLength, 0.01);
+        assertEquals(0.0, result.averageCycleLength, 0.01);
         assertEquals("INSUFFICIENT", result.completenessStatus);
         assertFalse(result.isIrregular);
         assertTrue(result.symptomFrequencies.isEmpty());
@@ -26,8 +27,8 @@ public class AnalyticsEngineTest {
         List<Long> periods = Arrays.asList(System.currentTimeMillis() - (10L * 24 * 60 * 60 * 1000));
         AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(periods, null, null, null);
 
-        assertEquals(1, result.totalCycles);
-        assertEquals("MODERATE", result.completenessStatus);
+        assertEquals(0, result.totalCycles);
+        assertEquals("INSUFFICIENT", result.completenessStatus);
         assertFalse(result.isIrregular);
     }
 
@@ -43,7 +44,7 @@ public class AnalyticsEngineTest {
 
         assertEquals(3, result.totalCycles);
         assertEquals(28.0, result.averageCycleLength, 0.5);
-        assertEquals("ROBUST", result.completenessStatus);
+        assertEquals("MODERATE", result.completenessStatus);
         assertFalse(result.isIrregular);
     }
 
@@ -73,7 +74,7 @@ public class AnalyticsEngineTest {
         assertEquals(2, (int) result.symptomFrequencies.get("Cramps"));
         assertEquals(1, (int) result.symptomFrequencies.get("Headache"));
         assertEquals(2, result.neutralSymptomSummaries.size());
-        assertTrue(result.neutralSymptomSummaries.get(0).contains("recorded Cramps on 2 of your logged tracking entries"));
+        assertTrue(result.neutralSymptomSummaries.get(0).contains("Cramps 2 times"));
     }
 
     @Test
@@ -125,5 +126,30 @@ public class AnalyticsEngineTest {
 
         assertTrue(result.isIrregular);
         assertTrue(result.personalizedRecommendations.stream().anyMatch(item -> item.toLowerCase().contains("estimate") || item.toLowerCase().contains("varies more than a typical 28-day rhythm")));
+    }
+
+    @Test
+    public void periodDurationUsesCompletedSavedPeriodsAndDoesNotAssumeFiveDays() {
+        AnalyticsEngine.AnalyticsResult empty = AnalyticsEngine.processAnalytics(
+                null, Collections.emptyList(), null, null, null, null, null);
+        assertFalse(empty.hasPeriodDurationData);
+        assertEquals(0.0, empty.averagePeriodDuration, 0.0);
+
+        AnalyticsEngine.AnalyticsResult saved = AnalyticsEngine.processAnalytics(
+                null, Arrays.asList(3L, 5L), null, null, null, null, null);
+        assertTrue(saved.hasPeriodDurationData);
+        assertEquals(4.0, saved.averagePeriodDuration, 0.01);
+    }
+
+    @Test
+    public void symptomsAndMoodsRemainPersonalizedWithoutCyclePrediction() {
+        AnalyticsEngine.AnalyticsResult result = AnalyticsEngine.processAnalytics(
+                null, null,
+                Arrays.asList(new AnalyticsEngine.SymptomRecord("Cramps", "MODERATE", "2026-10-01")),
+                Arrays.asList(new AnalyticsEngine.MoodRecord("STRESSED", 4, "2026-10-01")),
+                null, null, null);
+        assertFalse(result.hasReliableCycleEstimate);
+        assertTrue(result.personalizedRecommendations.stream().anyMatch(x -> x.contains("Cramps")));
+        assertTrue(result.personalizedRecommendations.stream().anyMatch(x -> x.contains("Stressed")));
     }
 }

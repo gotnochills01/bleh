@@ -49,7 +49,6 @@ public class HealthChecklistAdapter extends RecyclerView.Adapter<HealthChecklist
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ChecklistItem item = items.get(position);
-        holder.tvEmoji.setText(item.getIconEmoji());
         holder.tvTitle.setText(item.getTitle());
         holder.tvSubtitle.setText(item.getSubtitle());
 
@@ -83,12 +82,11 @@ public class HealthChecklistAdapter extends RecyclerView.Adapter<HealthChecklist
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvEmoji, tvTitle, tvSubtitle;
+        TextView tvTitle, tvSubtitle;
         CheckBox cbCompleted;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
-            tvEmoji = itemView.findViewById(R.id.tv_item_emoji);
             tvTitle = itemView.findViewById(R.id.tv_item_title);
             tvSubtitle = itemView.findViewById(R.id.tv_item_subtitle);
             cbCompleted = itemView.findViewById(R.id.cb_item_completed);

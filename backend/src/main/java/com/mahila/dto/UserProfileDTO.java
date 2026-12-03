@@ -13,6 +13,8 @@ public class UserProfileDTO {
     private Long userId;
     private String name;
     private String email;
+    private String phoneNumber;
+    private String profilePhotoBase64;
     private Integer age;
     private LocalDate dateOfBirth;
     private BigDecimal weightKg;
@@ -20,6 +22,7 @@ public class UserProfileDTO {
     private String bloodGroup;
     private String city;
     private String emergencyMedicalNotes;
+    private String diagnosedConditions;
     private Integer averageCycleLength;
     private Integer averagePeriodLength;
     private String preferredLanguage;

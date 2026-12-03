@@ -45,7 +45,7 @@
     <string name="language_preference">ಭಾಷೆಯ ಆಯ್ಕೆ</string>
     <string name="save_preferred_language">ಆದ್ಯತೆಯ ಭಾಷೆ ಉಳಿಸಿ</string>
     <string name="reminders_notification_settings">ಮಾಹಿತಿಯ ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಅಧಿಸೂಚನೆಗಳು</string>
-    <string name="export_encrypted_health_data">ಎನ್ಕ್ರಿಪ್ಟ್‌ಮಾಡಿದ ಆರೋಗ್ಯ ಡೇಟಾವನ್ನು ರಫ್ತು ಮಾಡಿ</string>
+    <string name="export_encrypted_health_data">ಆರೋಗ್ಯ ಡೇಟಾವನ್ನು JSON ಆಗಿ ರಫ್ತು ಮಾಡಿ</string>
     <string name="log_out_session">ಸೆಷನ್‌ನಿಂದ ನಿರ್ಗಮಿಸಿ</string>
     <string name="drawer_notifications_active">ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಸೂಚನೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ</string>
     <string name="drawer_privacy_title">ಗೌಪ್ಯತೆ ಮತ್ತು ಭದ್ರತೆ</string>

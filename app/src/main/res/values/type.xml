@@ -1,55 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Material Design 3 Typography System for Mahila -->
+    <!-- Central typography scale. Layouts should select a role, not define local sizes. -->
 
     <style name="TextAppearance.Mahila.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="android:textSize">57sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">-0.02</item>
-    </style>
-
-    <style name="TextAppearance.Mahila.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="android:textSize">45sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="TextAppearance.Mahila.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
-        <item name="fontFamily">@font/nunito</item>
-        <item name="android:fontFamily">@font/nunito</item>
-        <item name="android:textSize">36sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="TextAppearance.Mahila.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="fontFamily">@font/nunito</item>
         <item name="android:fontFamily">@font/nunito</item>
         <item name="android:textSize">32sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="TextAppearance.Mahila.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+    <style name="TextAppearance.Mahila.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
         <item name="fontFamily">@font/nunito</item>
         <item name="android:fontFamily">@font/nunito</item>
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="TextAppearance.Mahila.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+    <style name="TextAppearance.Mahila.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
         <item name="fontFamily">@font/nunito</item>
         <item name="android:fontFamily">@font/nunito</item>
         <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="TextAppearance.Mahila.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+    <style name="TextAppearance.Mahila.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Mahila.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="fontFamily">@font/nunito</item>
         <item name="android:fontFamily">@font/nunito</item>
         <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Mahila.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Mahila.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -105,7 +104,19 @@
     <style name="TextAppearance.Mahila.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
         <item name="fontFamily">@font/nunito</item>
         <item name="android:fontFamily">@font/nunito</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="TextAppearance.Mahila.ScreenTitle" parent="TextAppearance.Mahila.HeadlineSmall" />
+    <style name="TextAppearance.Mahila.SectionHeading" parent="TextAppearance.Mahila.TitleLarge" />
+    <style name="TextAppearance.Mahila.CardTitle" parent="TextAppearance.Mahila.TitleMedium" />
+    <style name="TextAppearance.Mahila.Body" parent="TextAppearance.Mahila.BodyMedium" />
+    <style name="TextAppearance.Mahila.Supporting" parent="TextAppearance.Mahila.BodySmall" />
+    <style name="TextAppearance.Mahila.Caption" parent="TextAppearance.Mahila.LabelMedium" />
+    <style name="TextAppearance.Mahila.Button" parent="TextAppearance.Mahila.LabelLarge" />
+    <style name="TextAppearance.Mahila.Input" parent="TextAppearance.Mahila.BodyLarge" />
+    <style name="TextAppearance.Mahila.Metric" parent="TextAppearance.Mahila.DisplaySmall">
+        <item name="android:textSize">24sp</item>
     </style>
 
 </resources>

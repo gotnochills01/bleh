@@ -26,6 +26,13 @@ public class User {
     @Column(nullable = false, name = "password_hash")
     private String passwordHash;
 
+    @Column(name = "phone_number", length = 30)
+    private String phoneNumber;
+
+    @Lob
+    @Column(name = "profile_photo", columnDefinition = "MEDIUMBLOB")
+    private byte[] profilePhoto;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

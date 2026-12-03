@@ -20,11 +20,6 @@ public class LandingActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         AppPreferences appPreferences = new AppPreferences(this);
-        if (appPreferences.isLoggedIn()) {
-            startActivity(new Intent(LandingActivity.this, MainActivity.class));
-            finish();
-            return;
-        }
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_landing);
@@ -43,7 +38,11 @@ public class LandingActivity extends BaseActivity {
 
         if (btnGetStarted != null) {
             btnGetStarted.setOnClickListener(v -> {
-                startActivity(new Intent(LandingActivity.this, LoginActivity.class));
+                if (appPreferences.isLoggedIn()) {
+                    openMainActivity();
+                } else {
+                    startActivity(new Intent(LandingActivity.this, LoginActivity.class));
+                }
             });
         }
 
@@ -52,5 +51,11 @@ public class LandingActivity extends BaseActivity {
                 startActivity(new Intent(LandingActivity.this, LoginActivity.class));
             });
         }
+    }
+
+    private void openMainActivity() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
     }
 }

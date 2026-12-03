@@ -25,4 +25,15 @@ public class ReminderController {
     public ResponseEntity<ReminderDTO> saveReminder(Authentication authentication, @RequestBody ReminderDTO dto) {
         return ResponseEntity.ok(reminderService.saveReminder(authentication.getName(), dto));
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ReminderDTO> updateReminder(Authentication authentication, @PathVariable Long id, @RequestBody ReminderDTO dto) {
+        return ResponseEntity.ok(reminderService.updateReminder(authentication.getName(), id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteReminder(Authentication authentication, @PathVariable Long id) {
+        reminderService.deleteReminder(authentication.getName(), id);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -25,20 +25,16 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/welcome_back"
-            android:textSize="26sp"
             android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
-            android:fontFamily="@font/nunito" />
+            android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.ScreenTitle"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/sign_in_secure_cycle"
-            android:textSize="14sp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="32dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="32dp" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
@@ -56,8 +52,7 @@
                 android:id="@+id/etEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textEmailAddress"
-                android:fontFamily="@font/nunito" />
+                android:inputType="textEmailAddress" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -77,8 +72,7 @@
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textPassword"
-                android:fontFamily="@font/nunito" />
+                android:inputType="textPassword" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -86,32 +80,26 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="@string/log_in"
-            android:textSize="16sp"
             app:cornerRadius="14dp"
-            android:layout_marginBottom="12dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="12dp" android:textAppearance="@style/TextAppearance.Mahila.BodyLarge"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGuest"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="@string/continue_guest_offline"
-            android:textSize="14sp"
             style="@style/Widget.Material3.Button.OutlinedButton"
             app:cornerRadius="14dp"
-            android:layout_marginBottom="24dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="24dp" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
         <TextView
             android:id="@+id/txtSignup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/no_account_signup"
-            android:textSize="14sp"
             android:textColor="?attr/colorPrimary"
             android:textStyle="bold"
-            android:padding="8dp"
-            android:fontFamily="@font/nunito" />
+            android:padding="8dp" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

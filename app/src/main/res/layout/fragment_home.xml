@@ -9,6 +9,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_botanical_home"
         android:orientation="vertical"
         android:padding="20dp">
 
@@ -29,19 +30,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Good Morning,"
-                    android:textSize="14sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:fontFamily="@font/nunito" />
+                    android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
 
                 <TextView
                     android:id="@+id/tv_user_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Anjali"
-                    android:textSize="26sp"
                     android:textColor="?attr/colorOnSurface"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/nunito" />
+                    android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.ScreenTitle"/>
             </LinearLayout>
 
             <com.google.android.material.imageview.ShapeableImageView
@@ -72,7 +69,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp"
+                android:padding="20dp"
                 android:gravity="center">
 
                 <!-- Phase Badge -->
@@ -87,30 +84,48 @@
                     app:chipMinTouchTargetSize="0dp"
                     android:clickable="false"
                     android:focusable="false"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/nunito" />
+                    android:layout_marginBottom="12dp" />
 
                 <TextView
                     android:id="@+id/tv_cycle_day"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Day 14"
-                    android:textSize="42sp"
                     android:textColor="?attr/colorOnSurface"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/nunito" />
+                    android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.ScreenTitle"/>
 
                 <TextView
                     android:id="@+id/tv_cycle_phase"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Peak Fertility Window"
-                    android:textSize="18sp"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/nunito" />
+                    android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.Mahila.BodyLarge"/>
+
+                <TextView
+                    android:id="@+id/tv_cycle_history_guidance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Record a few period start dates so cycle estimates can improve over time."
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_cycle_log_period"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Log period"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_nav_tracker"
+                    app:iconSize="18dp"
+                    app:cornerRadius="14dp" />
 
                 <View
+                    android:id="@+id/view_cycle_summary_divider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="?attr/colorOutlineVariant"
@@ -118,6 +133,7 @@
                     android:alpha="0.6" />
 
                 <LinearLayout
+                    android:id="@+id/layout_cycle_predictions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -134,20 +150,16 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Next Period"
-                            android:textSize="12sp"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:fontFamily="@font/nunito" />
+                            android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
 
                         <TextView
                             android:id="@+id/tv_next_period"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Oct 24, 2026"
-                            android:textSize="15sp"
                             android:textColor="?attr/colorOnSurface"
                             android:textStyle="bold"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/nunito" />
+                            android:layout_marginTop="2dp" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
                     </LinearLayout>
 
                     <LinearLayout
@@ -161,20 +173,16 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Fertile Window"
-                            android:textSize="12sp"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:fontFamily="@font/nunito" />
+                            android:textColor="?attr/colorOnSurfaceVariant" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
 
                         <TextView
                             android:id="@+id/tv_fertile_window"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Oct 08 – Oct 14"
-                            android:textSize="15sp"
                             android:textColor="?attr/colorOnSurface"
                             android:textStyle="bold"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/nunito" />
+                            android:layout_marginTop="2dp" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -185,11 +193,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Quick Actions"
-            android:textSize="18sp"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="12dp" android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -203,12 +209,10 @@
                 android:layout_height="56dp"
                 android:layout_weight="1"
                 android:text="Log Period"
-                android:textSize="14sp"
                 app:icon="@drawable/ic_nav_tracker"
                 app:iconSize="20dp"
                 app:cornerRadius="14dp"
-                android:layout_marginEnd="6dp"
-                android:fontFamily="@font/nunito" />
+                android:layout_marginEnd="6dp" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_quick_ai_chat"
@@ -216,13 +220,11 @@
                 android:layout_height="56dp"
                 android:layout_weight="1"
                 android:text="AI Assistant"
-                android:textSize="13sp"
                 style="@style/Widget.Material3.Button.TonalButton"
                 app:icon="@drawable/ic_ai_sparkle"
                 app:iconSize="20dp"
                 app:cornerRadius="14dp"
-                android:layout_marginStart="6dp"
-                android:fontFamily="@font/nunito" />
+                android:layout_marginStart="6dp" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
         </LinearLayout>
 
         <!-- Health Analytics & Insights Card -->
@@ -257,18 +259,14 @@
                         android:layout_height="wrap_content"
                         android:text="Health Insights &amp; Cycle Analytics"
                         android:textColor="@color/deep_plum"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/nunito" />
+                        android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.CardTitle"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Analyze cycle regularity, symptom occurrences, and observational trends"
-                        android:textColor="@color/text_body"
-                        android:textSize="12sp"
-                        android:fontFamily="@font/nunito" />
+                        android:textColor="@color/text_body" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -276,9 +274,7 @@
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="View"
-                    android:textSize="12sp"
-                    android:fontFamily="@font/nunito" />
+                    android:text="View" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -314,18 +310,14 @@
                         android:layout_height="wrap_content"
                         android:text="Nutrition &amp; Diet Advice"
                         android:textColor="@color/deep_plum"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/nunito" />
+                        android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.CardTitle"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Phase-aware evidence-based meal plans and nutrient recommendations"
-                        android:textColor="@color/text_body"
-                        android:textSize="12sp"
-                        android:fontFamily="@font/nunito" />
+                        android:textColor="@color/text_body" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -333,62 +325,7 @@
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="View"
-                    android:textSize="12sp"
-                    android:fontFamily="@font/nunito" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- AI Health Insights Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="1dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp"
-            app:cardBackgroundColor="?attr/colorTertiaryContainer"
-            android:layout_marginBottom="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_ai_sparkle"
-                        app:tint="?attr/colorOnTertiaryContainer" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="AI Cycle Insight"
-                        android:textSize="16sp"
-                        android:textColor="?attr/colorOnTertiaryContainer"
-                        android:textStyle="bold"
-                        android:layout_marginStart="8dp"
-                        android:fontFamily="@font/nunito" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tv_ai_insight_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="You are entering your ovulatory phase. Stay well hydrated and eat magnesium-rich foods to maintain optimal energy."
-                    android:textSize="14sp"
-                    android:textColor="?attr/colorOnTertiaryContainer"
-                    android:layout_marginTop="10dp"
-                    android:lineSpacingExtra="4dp"
-                    android:fontFamily="@font/nunito" />
+                    android:text="View" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

@@ -21,4 +21,5 @@ public class NutritionRecommendationDTO {
     private String evidenceLevel;
     private String safetyWarnings;
     private String evidenceUrl;
+    private String personalizationNote;
 }

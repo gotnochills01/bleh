@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,6 +18,7 @@ import com.example.mahila.AwarenessDetailActivity;
 import com.example.mahila.QuizActivity;
 import com.example.mahila.R;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.color.MaterialColors;
 
 public class AwarenessFragment extends Fragment {
 
@@ -39,6 +41,7 @@ public class AwarenessFragment extends Fragment {
 
         LinearLayout containerCategories = root.findViewById(R.id.container_categories);
         ChipGroup chipGroup = root.findViewById(R.id.cg_awareness_filters);
+        HorizontalScrollView filterScroll = root.findViewById(R.id.awareness_filter_scroll);
 
         renderArticles(containerCategories, "all");
 
@@ -50,6 +53,10 @@ public class AwarenessFragment extends Fragment {
                 else if (checkedId == R.id.chip_filter_hygiene) tag = "hygiene";
                 else if (checkedId == R.id.chip_filter_myths) tag = "myths";
                 renderArticles(containerCategories, tag);
+                View selectedChip = checkedId == View.NO_ID ? null : root.findViewById(checkedId);
+                if (selectedChip != null && filterScroll != null) {
+                    filterScroll.post(() -> filterScroll.smoothScrollTo(Math.max(0, selectedChip.getLeft() - dp(8)), 0));
+                }
             });
         }
 
@@ -74,32 +81,33 @@ public class AwarenessFragment extends Fragment {
             CardView card = new CardView(requireContext());
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.setMargins(0, 0, 0, 20);
+            params.setMargins(0, 0, 0, dp(12));
             card.setLayoutParams(params);
-            card.setRadius(20f);
+            card.setRadius(dp(18));
             card.setCardElevation(2f);
-            card.setContentPadding(24, 24, 24, 24);
+            card.setCardBackgroundColor(themeColor(com.google.android.material.R.attr.colorSurfaceContainerLow, 0xFFFFFFFF));
+            card.setContentPadding(dp(16), dp(16), dp(16), dp(16));
 
             LinearLayout itemLayout = new LinearLayout(requireContext());
             itemLayout.setOrientation(LinearLayout.VERTICAL);
 
             TextView tvTitle = new TextView(requireContext());
-            tvTitle.setText("📖  " + title + "  •  " + readTime);
+            tvTitle.setText(title + "  •  " + readTime);
             tvTitle.setTextSize(16f);
-            tvTitle.setTextColor(0xFF3B1F2B);
+            tvTitle.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface, 0xFF0E1D1D));
             tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
 
             TextView tvBody = new TextView(requireContext());
             tvBody.setText(content);
             tvBody.setTextSize(14f);
-            tvBody.setTextColor(0xFF6E5A63);
-            tvBody.setPadding(0, 10, 0, 10);
+            tvBody.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF3F4948));
+            tvBody.setPadding(0, dp(8), 0, dp(8));
             tvBody.setLineSpacing(4f, 1f);
 
             TextView tvSource = new TextView(requireContext());
-            tvSource.setText("Source: " + source + "  (Tap to open in-app page ➔)");
+            tvSource.setText("Source: " + source + "  (Tap to open)");
             tvSource.setTextSize(12f);
-            tvSource.setTextColor(0xFF7DA183);
+            tvSource.setTextColor(themeColor(com.google.android.material.R.attr.colorPrimary, 0xFF006A6A));
             tvSource.setTypeface(null, android.graphics.Typeface.BOLD);
 
             itemLayout.addView(tvTitle);
@@ -124,20 +132,28 @@ public class AwarenessFragment extends Fragment {
         CardView disclaimerCard = new CardView(requireContext());
         LinearLayout.LayoutParams dParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        dParams.setMargins(0, 12, 0, 24);
+        dParams.setMargins(0, dp(8), 0, dp(18));
         disclaimerCard.setLayoutParams(dParams);
-        disclaimerCard.setRadius(16f);
+        disclaimerCard.setRadius(dp(16));
         disclaimerCard.setCardElevation(0f);
-        disclaimerCard.setCardBackgroundColor(0xFFF5EBE6);
-        disclaimerCard.setContentPadding(20, 20, 20, 20);
+        disclaimerCard.setCardBackgroundColor(themeColor(com.google.android.material.R.attr.colorSecondaryContainer, 0xFFE8F5E9));
+        disclaimerCard.setContentPadding(dp(16), dp(16), dp(16), dp(16));
 
         TextView tvDisclaimer = new TextView(requireContext());
-        tvDisclaimer.setText("⚠️ Medical Disclaimer:\nContent provided is for educational purposes based on established clinical guidelines (ACOG, WHO, CDC). It does not constitute medical advice. Consult a certified gynecologist for personalized medical care.");
+        tvDisclaimer.setText("Medical Disclaimer:\nContent provided is for educational purposes based on established clinical guidelines (ACOG, WHO, CDC). It does not constitute medical advice. Consult a certified gynecologist for personalized medical care.");
         tvDisclaimer.setTextSize(13f);
-        tvDisclaimer.setTextColor(0xFF5E1E34);
+        tvDisclaimer.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSecondaryContainer, 0xFF003737));
         tvDisclaimer.setLineSpacing(3f, 1f);
 
         disclaimerCard.addView(tvDisclaimer);
         container.addView(disclaimerCard);
+    }
+
+    private int themeColor(int attribute, int fallback) {
+        return MaterialColors.getColor(requireContext(), attribute, fallback);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }

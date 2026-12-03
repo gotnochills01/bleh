@@ -41,21 +41,17 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Health Topic Title"
-                android:textSize="24sp"
                 android:textColor="?attr/colorOnSurface"
-                android:textStyle="bold"
-                android:fontFamily="@font/nunito" />
+                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.ScreenTitle"/>
 
             <TextView
                 android:id="@+id/tv_detail_subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="3 min read  •  ACOG &amp; WHO Evidence Guidelines"
-                android:textSize="13sp"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:layout_marginTop="4dp"
-                android:layout_marginBottom="20dp"
-                android:fontFamily="@font/nunito" />
+                android:layout_marginBottom="20dp" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
 
             <!-- Overview Card -->
             <com.google.android.material.card.MaterialCardView
@@ -78,21 +74,17 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Overview &amp; Clinical Insights"
-                        android:textSize="18sp"
                         android:textColor="?attr/colorPrimary"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/nunito" />
+                        android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
 
                     <TextView
                         android:id="@+id/tv_detail_overview"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Detailed explanation..."
-                        android:textSize="14sp"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="4dp"
-                        android:fontFamily="@font/nunito" />
+                        android:lineSpacingExtra="4dp" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -116,22 +108,18 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="📋 Illustrative Scenario &amp; Decision"
-                        android:textSize="18sp"
+                        android:text="Illustrative Scenario &amp; Decision"
                         android:textColor="?attr/colorOnSecondaryContainer"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/nunito" />
+                        android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
 
                     <TextView
                         android:id="@+id/tv_detail_scenario"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Case details..."
-                        android:textSize="14sp"
                         android:textColor="?attr/colorOnSecondaryContainer"
                         android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="4dp"
-                        android:fontFamily="@font/nunito" />
+                        android:lineSpacingExtra="4dp" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -139,12 +127,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🔬 Research Further (Reputable Sources)"
-                android:textSize="18sp"
+                android:text="Research Further (Reputable Sources)"
                 android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold"
-                android:layout_marginBottom="12dp"
-                android:fontFamily="@font/nunito" />
+                android:layout_marginBottom="12dp" android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
 
             <LinearLayout
                 android:id="@+id/container_research_links"
@@ -171,21 +157,17 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="⚠️ Medical Disclaimer"
-                        android:textSize="14sp"
+                        android:text="Medical Disclaimer"
                         android:textColor="?attr/colorOnTertiaryContainer"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/nunito" />
+                        android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Content provided is strictly for educational purposes based on established clinical guidelines. It does not constitute medical advice, diagnosis, or treatment. Always consult a certified healthcare professional for medical concerns."
-                        android:textSize="12sp"
                         android:textColor="?attr/colorOnTertiaryContainer"
                         android:layout_marginTop="4dp"
-                        android:lineSpacingExtra="3dp"
-                        android:fontFamily="@font/nunito" />
+                        android:lineSpacingExtra="3dp" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

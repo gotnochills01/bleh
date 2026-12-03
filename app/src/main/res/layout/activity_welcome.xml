@@ -26,31 +26,25 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Welcome!"
-            android:textSize="28sp"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            android:gravity="center"
-            android:fontFamily="@font/nunito" />
+            android:gravity="center" android:textAppearance="@style/TextAppearance.Mahila.ScreenTitle"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Your account is set up. Let's start tracking your health journey."
-            android:textSize="16sp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:gravity="center"
             android:layout_marginTop="12dp"
-            android:layout_marginBottom="40dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="40dp" android:textAppearance="@style/TextAppearance.Mahila.BodyLarge"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnContinue"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="Explore Dashboard"
-            android:textSize="16sp"
-            app:cornerRadius="16dp"
-            android:fontFamily="@font/nunito" />
+            app:cornerRadius="16dp" android:textAppearance="@style/TextAppearance.Mahila.BodyLarge"/>
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

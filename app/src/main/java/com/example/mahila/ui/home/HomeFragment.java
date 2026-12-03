@@ -40,7 +40,7 @@ public class HomeFragment extends Fragment {
     private TextView tvCyclePhase;
     private TextView tvNextPeriod;
     private TextView tvFertileWindow;
-    private TextView tvAiInsightText;
+    private TextView tvCycleHistoryGuidance;
     private Chip chipPhaseBadge;
     private ShapeableImageView imgProfile;
 
@@ -58,7 +58,7 @@ public class HomeFragment extends Fragment {
         tvCyclePhase    = root.findViewById(R.id.tv_cycle_phase);
         tvNextPeriod    = root.findViewById(R.id.tv_next_period);
         tvFertileWindow = root.findViewById(R.id.tv_fertile_window);
-        tvAiInsightText = root.findViewById(R.id.tv_ai_insight_text);
+        tvCycleHistoryGuidance = root.findViewById(R.id.tv_cycle_history_guidance);
         chipPhaseBadge  = root.findViewById(R.id.chip_phase_badge);
         imgProfile      = root.findViewById(R.id.img_profile);
 
@@ -115,18 +115,33 @@ public class HomeFragment extends Fragment {
         // Cycle calculations
         CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(periodHistory, 28);
 
-        if (periodHistory.isEmpty()) {
-            tvCycleDay.setText("Day --");
-            tvCyclePhase.setText("No Period History Logged");
-            tvNextPeriod.setText("Not Available");
-            tvFertileWindow.setText("Not Available");
-            if (chipPhaseBadge != null) {
-                chipPhaseBadge.setText("Log First Period");
+        if (!info.hasSufficientHistory) {
+            tvCycleDay.setVisibility(View.GONE);
+            tvCyclePhase.setVisibility(View.GONE);
+            View predictions = root.findViewById(R.id.layout_cycle_predictions);
+            if (predictions != null) predictions.setVisibility(View.GONE);
+            View cycleDivider = root.findViewById(R.id.view_cycle_summary_divider);
+            if (cycleDivider != null) cycleDivider.setVisibility(View.GONE);
+            if (chipPhaseBadge != null) chipPhaseBadge.setText("More history needed");
+            if (tvCycleHistoryGuidance != null) {
+                tvCycleHistoryGuidance.setText(info.statusMessage);
+                tvCycleHistoryGuidance.setVisibility(View.VISIBLE);
             }
-            if (tvAiInsightText != null) {
-                tvAiInsightText.setText("No period logged yet. Click 'Log Period' below to record your cycle and enable intelligent predictions.");
+            MaterialButton cycleLogButton = root.findViewById(R.id.btn_cycle_log_period);
+            if (cycleLogButton != null) {
+                cycleLogButton.setVisibility(View.VISIBLE);
+                cycleLogButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), com.example.mahila.PeriodTrackerActivity.class)));
             }
         } else {
+            tvCycleDay.setVisibility(View.VISIBLE);
+            tvCyclePhase.setVisibility(View.VISIBLE);
+            View predictions = root.findViewById(R.id.layout_cycle_predictions);
+            if (predictions != null) predictions.setVisibility(View.VISIBLE);
+            View cycleDivider = root.findViewById(R.id.view_cycle_summary_divider);
+            if (cycleDivider != null) cycleDivider.setVisibility(View.VISIBLE);
+            if (tvCycleHistoryGuidance != null) tvCycleHistoryGuidance.setVisibility(View.GONE);
+            MaterialButton cycleLogButton = root.findViewById(R.id.btn_cycle_log_period);
+            if (cycleLogButton != null) cycleLogButton.setVisibility(View.GONE);
             tvCycleDay.setText("Day " + info.cycleDay);
             tvCyclePhase.setText(info.currentPhase);
             tvNextPeriod.setText(info.nextPeriodDate);
@@ -136,13 +151,6 @@ public class HomeFragment extends Fragment {
                 chipPhaseBadge.setText(info.isIrregular ? info.currentPhase + " (Irregular)" : info.currentPhase);
             }
 
-            if (tvAiInsightText != null) {
-                StringBuilder insight = new StringBuilder(getCycleInsightText(info.currentPhase));
-                if (diagnosedConditions != null && !diagnosedConditions.trim().isEmpty()) {
-                    insight.append("\n\n• Profile Health Condition: ").append(diagnosedConditions).append(" noted. Consult your doctor for tailored care.");
-                }
-                tvAiInsightText.setText(insight.toString());
-            }
         }
 
         // Quick action buttons
@@ -189,6 +197,70 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         displayAvatar();
+        refreshCycleSummary();
+    }
+
+    private void refreshCycleSummary() {
+        if (!isAdded() || tvCycleDay == null) return;
+        if (tokenManager == null) tokenManager = new TokenManager(requireContext());
+        String email = tokenManager.getUserEmail();
+        List<Long> history = new ArrayList<>();
+        String diagnosedConditions = null;
+        if (email != null && !email.isEmpty()) {
+            try (DatabaseHelper db = new DatabaseHelper(requireContext())) {
+                Cursor user = db.getUser(email);
+                if (user != null) {
+                    if (user.moveToFirst()) {
+                        int conditionColumn = user.getColumnIndex(DatabaseHelper.KEY_DIAGNOSED_CONDITIONS);
+                        if (conditionColumn >= 0 && !user.isNull(conditionColumn)) diagnosedConditions = user.getString(conditionColumn);
+                    }
+                    user.close();
+                }
+                try (Cursor cursor = db.getPeriod(email)) {
+                    if (cursor != null && cursor.moveToFirst()) {
+                        int dateColumn = cursor.getColumnIndex(DatabaseHelper.KEY_PERIOD_DATE);
+                        long previousDay = Long.MIN_VALUE;
+                        if (dateColumn >= 0) do {
+                            long timestamp = cursor.getLong(dateColumn);
+                            Calendar day = Calendar.getInstance();
+                            day.setTimeInMillis(timestamp);
+                            day.set(Calendar.HOUR_OF_DAY, 0); day.set(Calendar.MINUTE, 0); day.set(Calendar.SECOND, 0); day.set(Calendar.MILLISECOND, 0);
+                            long normalized = day.getTimeInMillis();
+                            if (normalized != previousDay) history.add(normalized);
+                            previousDay = normalized;
+                        } while (cursor.moveToNext());
+                    }
+                }
+            } catch (Exception ignored) { }
+        }
+        CycleCalculator.CycleInfo info = CycleCalculator.calculateCycleInfoFromHistory(history, 28);
+        View root = getView();
+        if (root == null) return;
+        View predictions = root.findViewById(R.id.layout_cycle_predictions);
+        MaterialButton cycleLogButton = root.findViewById(R.id.btn_cycle_log_period);
+        if (!info.hasSufficientHistory) {
+            tvCycleDay.setVisibility(View.GONE);
+            tvCyclePhase.setVisibility(View.GONE);
+            if (predictions != null) predictions.setVisibility(View.GONE);
+            View cycleDivider = root.findViewById(R.id.view_cycle_summary_divider);
+            if (cycleDivider != null) cycleDivider.setVisibility(View.GONE);
+            if (chipPhaseBadge != null) chipPhaseBadge.setText("More history needed");
+            if (tvCycleHistoryGuidance != null) { tvCycleHistoryGuidance.setText(info.statusMessage); tvCycleHistoryGuidance.setVisibility(View.VISIBLE); }
+            if (cycleLogButton != null) cycleLogButton.setVisibility(View.VISIBLE);
+        } else {
+            tvCycleDay.setVisibility(View.VISIBLE);
+            tvCyclePhase.setVisibility(View.VISIBLE);
+            if (predictions != null) predictions.setVisibility(View.VISIBLE);
+            View cycleDivider = root.findViewById(R.id.view_cycle_summary_divider);
+            if (cycleDivider != null) cycleDivider.setVisibility(View.VISIBLE);
+            if (tvCycleHistoryGuidance != null) tvCycleHistoryGuidance.setVisibility(View.GONE);
+            if (cycleLogButton != null) cycleLogButton.setVisibility(View.GONE);
+            tvCycleDay.setText("Day " + info.cycleDay);
+            tvCyclePhase.setText(info.currentPhase);
+            tvNextPeriod.setText(info.nextPeriodDate);
+            tvFertileWindow.setText(info.ovulationWindow);
+            if (chipPhaseBadge != null) chipPhaseBadge.setText(info.isIrregular ? info.currentPhase + " (estimate)" : info.currentPhase + " (estimate)");
+        }
     }
 
     private void displayAvatar() {
@@ -227,17 +299,4 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    private String getCycleInsightText(String phase) {
-        if (phase == null) return "Track your symptoms daily to receive personalized wellness guidance.";
-        if (phase.toLowerCase().contains("menstrual")) {
-            return "During your menstrual phase, prioritize gentle rest, warm hydration, and iron-rich foods like leafy greens.";
-        } else if (phase.toLowerCase().contains("follicular")) {
-            return "Energy levels rise in the follicular phase! Ideal time for moderate exercise and fresh complex carbohydrates.";
-        } else if (phase.toLowerCase().contains("ovulat")) {
-            return "Peak fertility phase. Stay well hydrated, incorporate healthy fats, and keep track of basal temperature changes.";
-        } else if (phase.toLowerCase().contains("luteal")) {
-            return "In the luteal phase, focus on stress management, magnesium-rich foods, and consistent sleep hygiene.";
-        }
-        return "Track your cycle consistently to get tailored metabolic and wellness insights.";
-    }
 }

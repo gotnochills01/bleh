@@ -10,6 +10,7 @@ import java.time.LocalDate;
 @Builder
 public class MoodDTO {
     private Long id;
+    private String clientRecordId;
     private String moodType; // HAPPY, SAD, ANGRY, ANXIOUS, STRESSED, CALM
     private Integer intensity;
     private LocalDate loggedDate;

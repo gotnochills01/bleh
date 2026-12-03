@@ -94,19 +94,19 @@ public class AwarenessDetailActivity extends AppCompatActivity {
         if (container == null) return;
         container.removeAllViews();
 
-        addResearchButton(container, "📚  PubMed Research (NCBI Scientific Studies)",
+        addResearchButton(container, "PubMed Research (NCBI Scientific Studies)",
                 "https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeUrl(topicQuery));
 
-        addResearchButton(container, "🎓  Google Scholar (Peer-Reviewed Articles)",
+        addResearchButton(container, "Google Scholar (Peer-Reviewed Articles)",
                 "https://scholar.google.com/scholar?q=" + encodeUrl(topicQuery));
 
-        addResearchButton(container, "🏥  MedlinePlus Health Library",
+        addResearchButton(container, "MedlinePlus Health Library",
                 "https://medlineplus.gov/search?q=" + encodeUrl(topicQuery));
 
-        addResearchButton(container, "🌐  Wikipedia Background Reading",
+        addResearchButton(container, "Wikipedia Background Reading",
                 "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeUrl(topicQuery));
 
-        addResearchButton(container, "🔍  Google Search (Broader Resources)",
+        addResearchButton(container, "Google Search (Broader Resources)",
                 "https://www.google.com/search?q=" + encodeUrl(topicQuery + " women's health medical guidance"));
     }
 

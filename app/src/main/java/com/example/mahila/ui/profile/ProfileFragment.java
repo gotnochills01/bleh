@@ -4,6 +4,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
+import android.util.Base64;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,10 +32,16 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 public class ProfileFragment extends Fragment {
 
-    private EditText etName, etAge, etDob, etWeight, etHeight, etBlood, etCity, etConditions, etNotes;
+    private EditText etName, etPhone, etAge, etDob, etWeight, etHeight, etBlood, etCity, etConditions, etNotes;
     private ShapeableImageView imgAvatar;
     private Button btnChangePhoto;
 
@@ -67,6 +74,7 @@ public class ProfileFragment extends Fragment {
         btnChangePhoto = root.findViewById(R.id.btn_change_photo);
 
         etName       = root.findViewById(R.id.et_profile_name);
+        etPhone      = root.findViewById(R.id.et_profile_phone);
         etAge        = root.findViewById(R.id.et_profile_age);
         etDob        = root.findViewById(R.id.et_profile_dob);
         etWeight     = root.findViewById(R.id.et_profile_weight);
@@ -76,7 +84,7 @@ public class ProfileFragment extends Fragment {
         etConditions = root.findViewById(R.id.et_profile_conditions);
         etNotes      = root.findViewById(R.id.et_profile_notes);
 
-        if (etName != null) etName.setText(tokenManager.getUserName());
+        setOptionalText(etName, tokenManager.getUserName());
 
         Button btnSave = root.findViewById(R.id.btn_save_profile);
         if (btnSave != null) btnSave.setOnClickListener(v -> saveProfile());
@@ -114,15 +122,23 @@ public class ProfileFragment extends Fragment {
             if (inputStream != null) inputStream.close();
 
             if (bitmap != null) {
+                int maxDimension = 768;
+                float factor = Math.min(1f, maxDimension / (float) Math.max(bitmap.getWidth(), bitmap.getHeight()));
+                if (factor < 1f) {
+                    Bitmap scaled = Bitmap.createScaledBitmap(bitmap, Math.round(bitmap.getWidth() * factor), Math.round(bitmap.getHeight() * factor), true);
+                    if (scaled != bitmap) bitmap.recycle();
+                    bitmap = scaled;
+                }
                 String safeFilename = "avatar_" + email.replaceAll("[^a-zA-Z0-9]", "_") + ".jpg";
                 File avatarFile = new File(requireContext().getFilesDir(), safeFilename);
 
                 FileOutputStream fos = new FileOutputStream(avatarFile);
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 85, fos);
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 82, fos);
                 fos.flush();
                 fos.close();
 
                 appPreferences.saveProfileImagePath(email, avatarFile.getAbsolutePath());
+                syncProfilePhoto(avatarFile);
                 Toast.makeText(requireContext(), "Profile picture updated!", Toast.LENGTH_SHORT).show();
                 displayAvatar();
             }
@@ -174,16 +190,21 @@ public class ProfileFragment extends Fragment {
                 int weightIdx = cursor.getColumnIndex(DatabaseHelper.KEY_WEIGHT);
                 int heightIdx = cursor.getColumnIndex(DatabaseHelper.KEY_HEIGHT);
 
-                if (nameIdx >= 0 && !cursor.isNull(nameIdx) && etName != null) etName.setText(cursor.getString(nameIdx));
-                if (ageIdx >= 0 && !cursor.isNull(ageIdx) && etAge != null) {
-                    int ageVal = cursor.getInt(ageIdx);
-                    if (ageVal > 0) etAge.setText(String.valueOf(ageVal));
+                if (nameIdx >= 0 && !cursor.isNull(nameIdx)) setOptionalText(etName, cursor.getString(nameIdx));
+                int ageVal = (ageIdx >= 0 && !cursor.isNull(ageIdx)) ? cursor.getInt(ageIdx) : 0;
+                String dobVal = (dobIdx >= 0 && !cursor.isNull(dobIdx)) ? cursor.getString(dobIdx) : "";
+                if (ageVal <= 0 && !dobVal.isEmpty()) {
+                    ageVal = calculateAgeFromDob(dobVal);
                 }
-                if (dobIdx >= 0 && !cursor.isNull(dobIdx) && etDob != null) etDob.setText(cursor.getString(dobIdx));
-                if (bloodIdx >= 0 && !cursor.isNull(bloodIdx) && etBlood != null) etBlood.setText(cursor.getString(bloodIdx));
-                if (cityIdx >= 0 && !cursor.isNull(cityIdx) && etCity != null) etCity.setText(cursor.getString(cityIdx));
-                if (condIdx >= 0 && !cursor.isNull(condIdx) && etConditions != null) etConditions.setText(cursor.getString(condIdx));
-                if (notesIdx >= 0 && !cursor.isNull(notesIdx) && etNotes != null) etNotes.setText(cursor.getString(notesIdx));
+                if (etAge != null) {
+                    if (ageVal > 0) etAge.setText(String.valueOf(ageVal));
+                    else etAge.setText("");
+                }
+                if (dobIdx >= 0 && !cursor.isNull(dobIdx)) setOptionalText(etDob, cursor.getString(dobIdx));
+                if (bloodIdx >= 0 && !cursor.isNull(bloodIdx)) setOptionalText(etBlood, cursor.getString(bloodIdx));
+                if (cityIdx >= 0 && !cursor.isNull(cityIdx)) setOptionalText(etCity, cursor.getString(cityIdx));
+                if (condIdx >= 0 && !cursor.isNull(condIdx)) setOptionalText(etConditions, cursor.getString(condIdx));
+                if (notesIdx >= 0 && !cursor.isNull(notesIdx)) setOptionalText(etNotes, cursor.getString(notesIdx));
                 if (weightIdx >= 0 && !cursor.isNull(weightIdx) && etWeight != null) {
                     double weightVal = cursor.getDouble(weightIdx);
                     if (weightVal > 0) etWeight.setText(String.valueOf(weightVal));
@@ -202,23 +223,47 @@ public class ProfileFragment extends Fragment {
             public void onSuccess(String result) {
                 try {
                     JSONObject dto = new JSONObject(result);
-                    String name = dto.optString("name", etName != null ? etName.getText().toString() : "");
+                    String name = optionalValue(dto, "name", currentText(etName));
                     int age = dto.optInt("age", -1);
-                    String dob = dto.optString("dateOfBirth", etDob != null ? etDob.getText().toString() : "");
-                    String blood = dto.optString("bloodGroup", etBlood != null ? etBlood.getText().toString() : "");
-                    String city = dto.optString("city", etCity != null ? etCity.getText().toString() : "");
-                    String cond = dto.optString("diagnosedConditions", etConditions != null ? etConditions.getText().toString() : "");
-                    String notes = dto.optString("emergencyMedicalNotes", etNotes != null ? etNotes.getText().toString() : "");
-                    double weight = dto.optDouble("weight", -1);
-                    double height = dto.optDouble("height", -1);
+                    String phone = optionalValue(dto, "phoneNumber", currentText(etPhone));
+                    String dob = optionalValue(dto, "dateOfBirth", currentText(etDob));
+                    String blood = optionalValue(dto, "bloodGroup", currentText(etBlood));
+                    String city = optionalValue(dto, "city", currentText(etCity));
+                    String cond = optionalValue(dto, "diagnosedConditions", currentText(etConditions));
+                    String notes = optionalValue(dto, "emergencyMedicalNotes", currentText(etNotes));
+                    double weight = dto.optDouble("weightKg", -1);
+                    double height = dto.optDouble("heightCm", -1);
 
-                    if (dto.has("name") && etName != null) etName.setText(name);
-                    if (age > 0 && etAge != null) etAge.setText(String.valueOf(age));
-                    if (dto.has("dateOfBirth") && etDob != null) etDob.setText(dob);
-                    if (dto.has("bloodGroup") && etBlood != null) etBlood.setText(blood);
-                    if (dto.has("city") && etCity != null) etCity.setText(city);
-                    if (dto.has("diagnosedConditions") && etConditions != null) etConditions.setText(cond);
-                    if (dto.has("emergencyMedicalNotes") && etNotes != null) etNotes.setText(notes);
+                    if (age <= 0 && !dob.isEmpty()) {
+                        age = calculateAgeFromDob(dob);
+                    }
+
+                    if (dto.has("name")) setOptionalText(etName, name);
+                    if (dto.has("phoneNumber")) setOptionalText(etPhone, phone);
+                    if (etAge != null) {
+                        if (age > 0) etAge.setText(String.valueOf(age));
+                        else etAge.setText("");
+                    }
+                    if (dto.has("dateOfBirth")) setOptionalText(etDob, dob);
+                    if (dto.has("bloodGroup")) setOptionalText(etBlood, blood);
+                    if (dto.has("city")) setOptionalText(etCity, city);
+                    if (dto.has("diagnosedConditions")) setOptionalText(etConditions, cond);
+                    if (dto.has("emergencyMedicalNotes")) setOptionalText(etNotes, notes);
+                    String photo = dto.isNull("profilePhotoBase64") ? "" : dto.optString("profilePhotoBase64", "");
+                    if (!photo.isEmpty()) {
+                        byte[] bytes = Base64.decode(photo, Base64.DEFAULT);
+                        String photoEmail = tokenManager.getUserEmail();
+                        if (photoEmail != null && !photoEmail.isEmpty()) {
+                            File avatar = new File(requireContext().getFilesDir(), "avatar_" + photoEmail.replaceAll("[^a-zA-Z0-9]", "_") + ".jpg");
+                            try (FileOutputStream out = new FileOutputStream(avatar)) { out.write(bytes); }
+                            appPreferences.saveProfileImagePath(photoEmail, avatar.getAbsolutePath());
+                            displayAvatar();
+                        }
+                    } else {
+                        String localEmail=tokenManager.getUserEmail();
+                        String localPath=localEmail==null?null:appPreferences.getProfileImagePath(localEmail);
+                        if(localPath!=null){File localAvatar=new File(localPath);if(localAvatar.isFile())syncProfilePhoto(localAvatar);}
+                    }
 
                     String email = tokenManager.getUserEmail();
                     if (email != null && !email.isEmpty()) {
@@ -232,8 +277,28 @@ public class ProfileFragment extends Fragment {
         });
     }
 
+    private String currentText(EditText field) {
+        return field == null || field.getText() == null ? "" : cleanOptionalValue(field.getText().toString());
+    }
+
+    private String optionalValue(JSONObject source, String key, String fallback) {
+        if (source == null || !source.has(key) || source.isNull(key)) return cleanOptionalValue(fallback);
+        return cleanOptionalValue(source.optString(key, fallback));
+    }
+
+    private String cleanOptionalValue(String value) {
+        if (value == null) return "";
+        String clean = value.trim();
+        return clean.isEmpty() || "null".equalsIgnoreCase(clean) ? "" : clean;
+    }
+
+    private void setOptionalText(EditText field, String value) {
+        if (field != null) field.setText(cleanOptionalValue(value));
+    }
+
     private void saveProfile() {
         String name = etName != null ? etName.getText().toString().trim() : "";
+        String phone = etPhone != null ? etPhone.getText().toString().trim() : "";
         String dob = etDob != null ? etDob.getText().toString().trim() : "";
         String blood = etBlood != null ? etBlood.getText().toString().trim() : "";
         String city = etCity != null ? etCity.getText().toString().trim() : "";
@@ -254,16 +319,17 @@ public class ProfileFragment extends Fragment {
         try {
             JSONObject dto = new JSONObject();
             dto.put("name", name);
+            dto.put("phoneNumber", phone);
             if (age > 0) dto.put("age", age);
             dto.put("dateOfBirth", dob);
             dto.put("bloodGroup", blood);
             dto.put("city", city);
             dto.put("diagnosedConditions", cond);
             dto.put("emergencyMedicalNotes", notes);
-            if (weight > 0) dto.put("weight", weight);
-            if (height > 0) dto.put("height", height);
+            if (weight > 0) dto.put("weightKg", weight);
+            if (height > 0) dto.put("heightCm", height);
 
-            ApiClient.postRequest(requireContext(), ApiService.USER_PROFILE, dto, new ApiClient.ApiCallback<String>() {
+            ApiClient.putRequest(requireContext(), ApiService.USER_PROFILE, dto, new ApiClient.ApiCallback<String>() {
                 @Override
                 public void onSuccess(String result) {
                     Toast.makeText(requireContext(), "Health profile updated and synced!", Toast.LENGTH_SHORT).show();
@@ -276,6 +342,39 @@ public class ProfileFragment extends Fragment {
             });
         } catch (Exception e) {
             Toast.makeText(requireContext(), "Offline Mode: Health profile saved locally", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private int calculateAgeFromDob(String dobStr) {
+        if (dobStr == null || dobStr.trim().isEmpty()) return -1;
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            Date dob = sdf.parse(dobStr.trim());
+            if (dob == null) return -1;
+            Calendar dobCal = Calendar.getInstance();
+            dobCal.setTime(dob);
+            Calendar today = Calendar.getInstance();
+            int age = today.get(Calendar.YEAR) - dobCal.get(Calendar.YEAR);
+            if (today.get(Calendar.DAY_OF_YEAR) < dobCal.get(Calendar.DAY_OF_YEAR)) {
+                age--;
+            }
+            return age >= 0 ? age : -1;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private void syncProfilePhoto(File avatarFile) {
+        try (FileInputStream in = new FileInputStream(avatarFile); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192]; int n;
+            while ((n = in.read(buffer)) != -1) bytes.write(buffer, 0, n);
+            JSONObject body = new JSONObject().put("profilePhotoBase64", Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP));
+            ApiClient.putRequest(requireContext(), ApiService.USER_PROFILE, body, new ApiClient.ApiCallback<String>() {
+                @Override public void onSuccess(String response) { }
+                @Override public void onError(String message) { if (isAdded()) Toast.makeText(requireContext(), "Photo remains on this device; server sync failed", Toast.LENGTH_LONG).show(); }
+            });
+        } catch (Exception e) {
+            if (isAdded()) Toast.makeText(requireContext(), "Profile photo could not be synced", Toast.LENGTH_SHORT).show();
         }
     }
 }

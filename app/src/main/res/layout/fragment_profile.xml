@@ -17,11 +17,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Health Profile &amp; Preferences"
-            android:textSize="26sp"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="16dp" android:textAppearance="@style/TextAppearance.Mahila.ScreenTitle"/>
 
         <!-- Profile Avatar Section Card -->
         <com.google.android.material.card.MaterialCardView
@@ -59,9 +57,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Change Profile Picture"
-                    android:textSize="13sp"
-                    app:cornerRadius="12dp"
-                    android:fontFamily="@font/nunito" />
+                    app:cornerRadius="12dp" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -85,11 +81,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Personal Details"
-                    android:textSize="18sp"
                     android:textColor="?attr/colorPrimary"
                     android:textStyle="bold"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/nunito" />
+                    android:layout_marginBottom="12dp" android:textAppearance="@style/TextAppearance.Mahila.SectionHeading"/>
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
@@ -104,8 +98,24 @@
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_profile_name"
                         android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Phone number"
+                    app:boxBackgroundMode="outline"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    android:layout_marginBottom="12dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_profile_phone"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/nunito" />
+                        android:inputType="phone" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <LinearLayout
@@ -129,8 +139,7 @@
                             android:id="@+id/et_profile_age"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="number"
-                            android:fontFamily="@font/nunito" />
+                            android:inputType="number" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -148,8 +157,7 @@
                             android:id="@+id/et_profile_dob"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="date"
-                            android:fontFamily="@font/nunito" />
+                            android:inputType="date" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
@@ -174,8 +182,7 @@
                             android:id="@+id/et_profile_weight"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="numberDecimal"
-                            android:fontFamily="@font/nunito" />
+                            android:inputType="numberDecimal" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -193,8 +200,7 @@
                             android:id="@+id/et_profile_height"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="numberDecimal"
-                            android:fontFamily="@font/nunito" />
+                            android:inputType="numberDecimal" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
@@ -211,8 +217,7 @@
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_profile_blood"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/nunito" />
+                        android:layout_height="wrap_content" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -228,8 +233,7 @@
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_profile_city"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/nunito" />
+                        android:layout_height="wrap_content" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -245,8 +249,7 @@
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_profile_conditions"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/nunito" />
+                        android:layout_height="wrap_content" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -264,8 +267,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textMultiLine"
-                        android:lines="3"
-                        android:fontFamily="@font/nunito" />
+                        android:lines="3" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -273,9 +275,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:text="Update Health Profile"
-                    android:textSize="16sp"
-                    app:cornerRadius="14dp"
-                    android:fontFamily="@font/nunito" />
+                    app:cornerRadius="14dp" android:textAppearance="@style/TextAppearance.Mahila.BodyLarge"/>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

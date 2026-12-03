@@ -9,6 +9,9 @@ import android.os.Build;
 import androidx.core.app.NotificationCompat;
 
 import com.example.mahila.R;
+import com.example.mahila.api.ApiClient;
+import com.example.mahila.api.ApiService;
+import org.json.JSONObject;
 
 public class NotificationReceiver extends BroadcastReceiver {
 
@@ -19,6 +22,7 @@ public class NotificationReceiver extends BroadcastReceiver {
     public static final String EXTRA_MESSAGE = "extra_message";
     public static final String EXTRA_CHANNEL_ID = "extra_channel_id";
     public static final String EXTRA_NOTIFICATION_ID = "extra_notification_id";
+    public static final String EXTRA_REPEAT_DAYS = "extra_repeat_days";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -27,6 +31,8 @@ public class NotificationReceiver extends BroadcastReceiver {
         // Handle Boot Completed: Reschedule alarms silently without firing notification banner
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             ReminderScheduler.rescheduleAllOnBoot(context);
+            BroadcastReceiver.PendingResult pending = goAsync();
+            ReminderScheduler.syncRemoteReminders(context,pending::finish);
             return;
         }
 
@@ -52,6 +58,10 @@ public class NotificationReceiver extends BroadcastReceiver {
         if (manager != null) {
             manager.notify(notifId, builder.build());
         }
+        ReminderScheduler.rescheduleRepeated(context,notifId,title,message,channelId,intent.getStringExtra(EXTRA_REPEAT_DAYS));
+        JSONObject history = new JSONObject();
+        try { history.put("title", title).put("message", message).put("notificationType", channelId); } catch (Exception ignored) { }
+        NotificationHistorySync.enqueue(context, history);
     }
 
     public static void createNotificationChannels(Context context) {

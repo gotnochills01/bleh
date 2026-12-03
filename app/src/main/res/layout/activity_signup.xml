@@ -18,20 +18,16 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/create_account"
-            android:textSize="26sp"
             android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
-            android:fontFamily="@font/nunito" />
+            android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.ScreenTitle"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/join_mahila"
-            android:textSize="14sp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="24dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="24dp" android:textAppearance="@style/TextAppearance.Mahila.Body"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
@@ -49,8 +45,7 @@
                 android:id="@+id/etName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textPersonName"
-                android:fontFamily="@font/nunito" />
+                android:inputType="textPersonName" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -69,8 +64,7 @@
                 android:id="@+id/etEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textEmailAddress"
-                android:fontFamily="@font/nunito" />
+                android:inputType="textEmailAddress" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -90,8 +84,7 @@
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textPassword"
-                android:fontFamily="@font/nunito" />
+                android:inputType="textPassword" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -111,8 +104,7 @@
                 android:id="@+id/etConfirmPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textPassword"
-                android:fontFamily="@font/nunito" />
+                android:inputType="textPassword" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -120,21 +112,17 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="@string/create_account"
-            android:textSize="16sp"
             app:cornerRadius="14dp"
-            android:layout_marginBottom="20dp"
-            android:fontFamily="@font/nunito" />
+            android:layout_marginBottom="20dp" android:textAppearance="@style/TextAppearance.Mahila.BodyLarge"/>
 
         <TextView
             android:id="@+id/txtLoginPrompt"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/already_account_login"
-            android:textSize="14sp"
             android:textColor="?attr/colorPrimary"
             android:textStyle="bold"
-            android:padding="8dp"
-            android:fontFamily="@font/nunito" />
+            android:padding="8dp" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

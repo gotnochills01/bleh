@@ -9,6 +9,7 @@ import lombok.*;
 @Builder
 public class ContactDTO {
     private Long id;
+    private String clientRecordId;
     private String contactName;
     private String phoneNumber;
     private String category; // MOTHER, FATHER, FRIEND, DOCTOR, RELATIVE, OTHER

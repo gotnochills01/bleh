@@ -61,14 +61,15 @@ public class WelcomeActivity extends AppCompatActivity {
         }
 
         if (name != null && !name.isEmpty() && !name.equals("User")) {
-            txtWelcome.setText("Welcome, " + name + " 👋");
+            txtWelcome.setText("Welcome, " + name);
         } else {
-            txtWelcome.setText("Welcome! 👋");
+            txtWelcome.setText("Welcome!");
         }
 
         btnContinue.setOnClickListener(v -> {
-            startActivity(new Intent(WelcomeActivity.this, MainActivity.class));
-            finish();
+            Intent intent = new Intent(WelcomeActivity.this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
         });
     }
 }

@@ -4,10 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/white"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
     app:cardCornerRadius="16dp"
     app:cardElevation="2dp"
-    app:strokeColor="@color/warm_sand"
+    app:strokeColor="?attr/colorOutlineVariant"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -27,42 +27,42 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/nunito"
                 android:textColor="@color/deep_plum"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.CardTitle"/>
 
             <TextView
                 android:id="@+id/tv_meal_category"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_landing_hero"
-                android:fontFamily="@font/nunito"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
                 android:textColor="@color/deep_plum"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_food_metadata"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/text_secondary"
+            android:textAppearance="@style/TextAppearance.Mahila.Caption" />
 
         <TextView
             android:id="@+id/tv_key_nutrients"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:fontFamily="@font/nunito"
             android:textColor="@color/sage_green"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.Button"/>
 
         <TextView
             android:id="@+id/tv_health_benefits"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:fontFamily="@font/nunito"
-            android:textColor="@color/text_body"
-            android:textSize="13sp" />
+            android:textColor="@color/text_body" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -75,10 +75,8 @@
                 android:id="@+id/tv_evidence_level"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/nunito"
                 android:textColor="@color/muted_rose"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textStyle="bold" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
 
             <View
                 android:layout_width="0dp"
@@ -90,10 +88,8 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/nunito"
                 android:text="Clinical Research Link"
-                android:textColor="@color/deep_plum"
-                android:textSize="12sp" />
+                android:textColor="@color/deep_plum" android:textAppearance="@style/TextAppearance.Mahila.Caption"/>
         </LinearLayout>
 
         <TextView
@@ -102,11 +98,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:background="@color/warm_sand"
-            android:fontFamily="@font/nunito"
             android:padding="8dp"
             android:textColor="@color/deep_plum"
-            android:textSize="11sp"
-            android:visibility="gone" />
+            android:visibility="gone" android:textAppearance="@style/TextAppearance.Mahila.Supporting"/>
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

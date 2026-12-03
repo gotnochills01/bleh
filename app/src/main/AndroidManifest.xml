@@ -87,6 +87,10 @@
             android:name=".EmergencyContactsActivity"
             android:exported="false" />
 
+        <activity android:name=".RemindersActivity" android:exported="false" />
+        <activity android:name=".AppointmentsActivity" android:exported="false" />
+        <activity android:name=".NotificationHistoryActivity" android:exported="false" />
+
         <activity
             android:name=".HealthTipsActivity"
             android:exported="false" />

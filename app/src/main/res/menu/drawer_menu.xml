@@ -8,6 +8,10 @@
             android:id="@+id/drawer_nutrition"
             android:icon="@drawable/ic_nav_home"
             android:title="@string/nutrition_diet_title" />
+        <item
+            android:id="@+id/drawer_health_tips"
+            android:icon="@drawable/ic_nav_awareness"
+            android:title="@string/health_tips_title" />
     </group>
 
     <group android:id="@+id/drawer_group_account" android:checkableBehavior="single">

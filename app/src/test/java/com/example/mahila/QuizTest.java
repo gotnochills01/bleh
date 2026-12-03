@@ -6,6 +6,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.Assert.*;
 
@@ -74,5 +75,18 @@ public class QuizTest {
         assertEquals(0, currentIndex);
         assertEquals(0, score);
         assertFalse(isSubmitting);
+    }
+
+    @Test
+    public void shuffledChoicesKeepCorrectAnswerAndOriginalAnswerIndex() {
+        QuizQuestionDTO q = new QuizQuestionDTO();
+        q.setOptions(Arrays.asList("wrong A", "correct", "wrong C", "wrong D"));
+        q.setCorrectOptionIndex(1);
+        q.shuffleOptions(new Random(42));
+
+        int displayedCorrectIndex = q.getCorrectOptionIndex();
+        assertEquals("correct", q.getOptions().get(displayedCorrectIndex));
+        assertEquals(Integer.valueOf(1), Integer.valueOf(q.getOriginalOptionIndex(displayedCorrectIndex)));
+        assertEquals(4, q.getOptions().stream().distinct().count());
     }
 }

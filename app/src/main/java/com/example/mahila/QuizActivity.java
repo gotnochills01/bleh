@@ -1,8 +1,6 @@
 package com.example.mahila;
 
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
@@ -16,8 +14,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 public class QuizActivity extends AppCompatActivity {
@@ -33,6 +29,8 @@ public class QuizActivity extends AppCompatActivity {
     private int currentIndex = 0;
     private int score = 0;
     private boolean isSubmitting = false;
+    private final List<JSONObject> submittedAnswers = new ArrayList<>();
+    private final List<String> answerReview = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,16 +51,23 @@ public class QuizActivity extends AppCompatActivity {
             btnNext.setOnClickListener(v -> submitAnswer());
         }
 
-        loadQuestionsForCategory("Menstrual Basics");
+        loadQuestionsForCategory(null);
     }
 
     private void loadQuestionsForCategory(String category) {
         questions.clear();
         currentIndex = 0;
         score = 0;
+        submittedAnswers.clear();
+        answerReview.clear();
         isSubmitting = false;
 
-        ApiClient.getRequest(this, ApiService.QUIZZES + "?category=" + category, new ApiClient.ApiCallback<String>() {
+        String endpoint = ApiService.QUIZZES;
+        if (category != null && !category.trim().isEmpty()) {
+            try { endpoint += "?category=" + java.net.URLEncoder.encode(category, "UTF-8"); }
+            catch (java.io.UnsupportedEncodingException ignored) { }
+        }
+        ApiClient.getRequest(this, endpoint, new ApiClient.ApiCallback<String>() {
             @Override
             public void onSuccess(String result) {
                 try {
@@ -70,79 +75,64 @@ public class QuizActivity extends AppCompatActivity {
                     for (int i = 0; i < arr.length(); i++) {
                         JSONObject obj = arr.getJSONObject(i);
                         QuizQuestionDTO q = new QuizQuestionDTO();
+                        q.setId(obj.has("id") && !obj.isNull("id") ? obj.optLong("id") : null);
+                        q.setCategory(obj.optString("category"));
+                        q.setDifficulty(obj.optString("difficulty"));
                         q.setQuestionText(obj.optString("questionText"));
                         q.setCorrectOptionIndex(obj.optInt("correctOptionIndex", 0));
-                        JSONArray opts = obj.optJSONArray("options");
-                        List<String> optList = new ArrayList<>();
-                        if (opts != null) {
-                            for (int j = 0; j < opts.length(); j++) {
-                                optList.add(opts.getString(j));
-                            }
+                        q.setExplanation(obj.optString("explanation", ""));
+                        List<String> optList = readOptions(obj);
+                        if (q.getQuestionText() == null || q.getQuestionText().trim().isEmpty()
+                                || q.getCorrectOptionIndex() == null
+                                || q.getCorrectOptionIndex() < 0 || q.getCorrectOptionIndex() >= optList.size()) {
+                            throw new org.json.JSONException("Quiz question is incomplete");
                         }
                         q.setOptions(optList);
+                        q.shuffleOptions(new java.util.Random());
                         questions.add(q);
                     }
-                    if (questions.isEmpty()) fallbackQuestions();
+                    if (questions.isEmpty()) showLoadError("No quiz questions are available. Please try again later.");
                     else displayQuestion();
                 } catch (Exception e) {
-                    fallbackQuestions();
+                    showLoadError("Could not read quiz questions from the server. Please try again.");
                 }
             }
 
             @Override
             public void onError(String message) {
-                fallbackQuestions();
+                showLoadError("Could not load quiz questions. Check your connection and try again.");
             }
         });
     }
 
-    private void fallbackQuestions() {
-        questions.clear();
-        currentIndex = 0;
-        score = 0;
-        isSubmitting = false;
-
-        // 10 Comprehensive Questions on Menstrual Health & Cycle Basics (WHO, ACOG, CDC guidelines)
-        addQuestion("What is the typical average duration of a normal menstrual cycle?",
-                Arrays.asList("14 days", "28 days (Normal range: 21–35 days)", "45 days", "60 days"), 1);
-
-        addQuestion("Which hormone surge directly triggers ovulation during the cycle?",
-                Arrays.asList("Estrogen", "Progesterone", "Luteinizing Hormone (LH)", "Cortisol"), 2);
-
-        addQuestion("What does PCOS stand for in women's metabolic health?",
-                Arrays.asList("Polycystic Ovary Syndrome", "Post Cycle Ovarian Surge", "Primary Cell Ovulation", "Poly Cellular State"), 0);
-
-        addQuestion("What is Endometriosis?",
-                Arrays.asList("A uterine skin infection", "Growth of tissue similar to uterine lining outside the uterus", "A harmless ovarian cyst", "A thyroid condition"), 1);
-
-        addQuestion("How frequently should a disposable sanitary pad ideally be changed?",
-                Arrays.asList("Every 12 hours", "Every 4 to 6 hours", "Once a day", "Only when fully soaked"), 1);
-
-        addQuestion("Which dietary nutrient is essential to replenish after heavy period blood loss?",
-                Arrays.asList("Calcium", "Vitamin D", "Iron", "Potassium"), 2);
-
-        addQuestion("True or Fact: Is light to moderate exercise safe during menstruation?",
-                Arrays.asList("Unsafe: increases cramps", "Fact: Gentle exercise releases endorphins and reduces dysmenorrhea", "Only safe in evening", "Completely forbidden"), 1);
-
-        addQuestion("What is primary dysmenorrhea?",
-                Arrays.asList("Recurrent pain during periods without underlying pelvic disease", "An ovarian tumor", "Inability to menstruate", "Excessive bleeding"), 0);
-
-        addQuestion("Which phase of the cycle immediately follows ovulation?",
-                Arrays.asList("Follicular phase", "Luteal phase", "Menstrual phase", "Pre-ovulatory phase"), 1);
-
-        addQuestion("When should severe period pain (dysmenorrhea) be evaluated by a certified gynecologist?",
-                Arrays.asList("Never, pain is always normal", "When it interferes with daily activities or causes fainting/nausea", "Only after age 40", "Only during menopause"), 1);
-
-        Collections.shuffle(questions);
-        displayQuestion();
+    /** Accepts the backend DTO's options array and legacy optionA-optionD JSON fields. */
+    private List<String> readOptions(JSONObject question) throws org.json.JSONException {
+        List<String> options = new ArrayList<>();
+        JSONArray array = question.optJSONArray("options");
+        if (array != null) {
+            for (int i = 0; i < array.length(); i++) {
+                String value = array.optString(i, "").trim();
+                if (!value.isEmpty() && !"null".equalsIgnoreCase(value)) options.add(value);
+            }
+        }
+        if (options.size() != 4) {
+            options.clear();
+            String[] keys = {"optionA", "optionB", "optionC", "optionD"};
+            for (String key : keys) {
+                String value = question.optString(key, "").trim();
+                if (value.isEmpty() || "null".equalsIgnoreCase(value)) {
+                    throw new org.json.JSONException("Quiz response is missing " + key);
+                }
+                options.add(value);
+            }
+        }
+        if (options.size() != 4) throw new org.json.JSONException("Quiz response must contain four answer choices");
+        return options;
     }
 
-    private void addQuestion(String text, List<String> options, int correctIndex) {
-        QuizQuestionDTO q = new QuizQuestionDTO();
-        q.setQuestionText(text);
-        q.setOptions(options);
-        q.setCorrectOptionIndex(correctIndex);
-        questions.add(q);
+    private void showLoadError(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        finish();
     }
 
     private void displayQuestion() {
@@ -163,10 +153,10 @@ public class QuizActivity extends AppCompatActivity {
 
         if (tvQuestionText != null) tvQuestionText.setText(q.getQuestionText());
         List<String> opts = q.getOptions();
-        if (opts.size() > 0 && rbOpt0 != null) rbOpt0.setText(opts.get(0));
-        if (opts.size() > 1 && rbOpt1 != null) rbOpt1.setText(opts.get(1));
-        if (opts.size() > 2 && rbOpt2 != null) rbOpt2.setText(opts.get(2));
-        if (opts.size() > 3 && rbOpt3 != null) rbOpt3.setText(opts.get(3));
+        if (rbOpt0 != null) rbOpt0.setText(opts.get(0));
+        if (rbOpt1 != null) rbOpt1.setText(opts.get(1));
+        if (rbOpt2 != null) rbOpt2.setText(opts.get(2));
+        if (rbOpt3 != null) rbOpt3.setText(opts.get(3));
 
         if (rgOptions != null) rgOptions.clearCheck();
     }
@@ -191,26 +181,104 @@ public class QuizActivity extends AppCompatActivity {
         else if (checkedId == R.id.rb_opt3) selectedIdx = 3;
 
         QuizQuestionDTO q = questions.get(currentIndex);
-        if (selectedIdx == q.getCorrectOptionIndex()) {
+        try { submittedAnswers.add(new JSONObject().put("questionId", q.getId()).put("selectedOptionIndex", q.getOriginalOptionIndex(selectedIdx))); }
+        catch (org.json.JSONException ignored) { }
+        boolean answerCorrect = selectedIdx == q.getCorrectOptionIndex();
+        String chosenText = selectedIdx >= 0 && selectedIdx < q.getOptions().size() ? q.getOptions().get(selectedIdx) : "";
+        String correctText = q.getOptions().get(q.getCorrectOptionIndex());
+        String explanation = q.getExplanation() == null ? "" : q.getExplanation().trim();
+        answerReview.add((currentIndex + 1) + ". " + q.getQuestionText()
+                + "\nYour answer: " + chosenText + (answerCorrect ? " (correct)" : " (incorrect)")
+                + "\nCorrect answer: " + correctText
+                + (explanation.isEmpty() ? "" : "\nWhy: " + explanation));
+        if (answerCorrect) {
             score++;
-            Toast.makeText(this, "Correct! 🎉", Toast.LENGTH_SHORT).show();
-        } else {
-            Toast.makeText(this, "Incorrect. Correct answer: " + q.getOptions().get(q.getCorrectOptionIndex()), Toast.LENGTH_SHORT).show();
         }
-
         currentIndex++;
-        new Handler(Looper.getMainLooper()).postDelayed(this::displayQuestion, 300);
+        String feedback = (answerCorrect ? "Correct." : "Incorrect.")
+                + "\n\nCorrect answer: " + q.getOptions().get(q.getCorrectOptionIndex());
+        if (q.getExplanation() != null && !q.getExplanation().trim().isEmpty()) {
+            feedback += "\n\nExplanation: " + q.getExplanation().trim();
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(answerCorrect ? "Correct answer" : "Review answer")
+                .setMessage(feedback)
+                .setPositiveButton(currentIndex >= questions.size() ? "Finish" : "Next question",
+                        (dialog, which) -> displayQuestion())
+                .setCancelable(false)
+                .show();
     }
 
     private void showScoreSummary() {
-        new AlertDialog.Builder(this)
-                .setTitle("Quiz Completed! 🎉")
-                .setMessage("Your Score: " + score + " / " + questions.size() + "\n\nDisclaimer: This quiz is for educational purposes based on WHO/ACOG guidelines and does not constitute a medical diagnosis.")
+        boolean signedIn = new com.example.mahila.api.TokenManager(this).getToken() != null
+                && !new com.example.mahila.api.TokenManager(this).getToken().trim().isEmpty();
+        if (signedIn) submitQuizProgress();
+        StringBuilder finalMessage = new StringBuilder("Your Score: ").append(score).append(" / ").append(questions.size())
+                .append("\n\nAnswer review:\n\n");
+        for (String answer : answerReview) finalMessage.append(answer).append("\n\n");
+        finalMessage.append(signedIn ? "Educational quiz only; this is not a medical diagnosis."
+                : "Sign in to save quiz progress and view history. This quiz is educational, not a medical diagnosis.");
+        AlertDialog.Builder summary = new AlertDialog.Builder(this)
+                .setTitle("Quiz Completed")
+                .setMessage(finalMessage.toString())
                 .setPositiveButton("Retry Quiz", (dialog, which) -> {
-                    fallbackQuestions();
+                    loadQuestionsForCategory(null);
                 })
                 .setNegativeButton("Close", (dialog, which) -> finish())
-                .setCancelable(false)
-                .show();
+                .setCancelable(false);
+        if (signedIn) summary.setNeutralButton("View history", (dialog, which) -> loadQuizHistory());
+        summary.show();
+    }
+
+    private void loadQuizHistory() {
+        ApiClient.getRequest(this,ApiService.QUIZ_HISTORY,new ApiClient.ApiCallback<String>() {
+            @Override public void onSuccess(String response) {
+                try {
+                    JSONArray rows=new JSONArray(response); String[] labels=new String[rows.length()];
+                    for(int i=0;i<rows.length();i++){JSONObject row=rows.getJSONObject(i);labels[i]=row.optString("completedAt","")+" — "+row.optInt("score")+"/"+row.optInt("totalQuestions");}
+                    if(labels.length==0) new AlertDialog.Builder(QuizActivity.this).setTitle("Quiz history").setMessage("No completed quizzes yet.").setPositiveButton("Close",null).show();
+                    else new AlertDialog.Builder(QuizActivity.this).setTitle("Quiz history").setItems(labels,(dialog,which)->loadQuizAnswers(rows.optJSONObject(which))).setPositiveButton("Close",null).show();
+                } catch(Exception e){Toast.makeText(QuizActivity.this,"Quiz history could not be read",Toast.LENGTH_SHORT).show();}
+            }
+            @Override public void onError(String message){Toast.makeText(QuizActivity.this,"Quiz history unavailable: "+message,Toast.LENGTH_LONG).show();}
+        });
+    }
+
+    private void loadQuizAnswers(JSONObject attempt) {
+        if (attempt == null) return;
+        long id = attempt.optLong("id", -1);
+        if (id <= 0) return;
+        ApiClient.getRequest(this, ApiService.QUIZ_ANSWERS + id + "/answers", new ApiClient.ApiCallback<String>() {
+            @Override public void onSuccess(String response) {
+                try {
+                    JSONArray rows = new JSONArray(response); StringBuilder details = new StringBuilder();
+                    for (int i=0; i<rows.length(); i++) { JSONObject row=rows.getJSONObject(i); details.append(i+1).append(". ").append(row.optString("questionText")).append("\nYour answer: ").append(row.optString("selectedAnswer")).append(row.optBoolean("correct")?" (correct)":" (incorrect)").append("\n\n"); }
+                    new AlertDialog.Builder(QuizActivity.this).setTitle("Answers").setMessage(details.length()==0?"No individual answers were stored for this attempt.":details.toString()).setPositiveButton("Close",null).show();
+                } catch(Exception e){Toast.makeText(QuizActivity.this,"Answers could not be read",Toast.LENGTH_SHORT).show();}
+            }
+            @Override public void onError(String message){Toast.makeText(QuizActivity.this,"Answers unavailable: "+message,Toast.LENGTH_LONG).show();}
+        });
+    }
+
+    private void submitQuizProgress() {
+        try {
+            org.json.JSONObject body = new org.json.JSONObject();
+            body.put("category", "General Awareness");
+            body.put("difficulty", "MIXED");
+            body.put("score", score);
+            body.put("total", questions.size());
+            org.json.JSONArray ids = new org.json.JSONArray();
+            for (QuizQuestionDTO q : questions) if (q.getId() != null) ids.put(q.getId());
+            body.put("questionIds", ids);
+            org.json.JSONArray answerRows = new org.json.JSONArray();
+            for (JSONObject answer : submittedAnswers) answerRows.put(answer);
+            body.put("answers", answerRows);
+            ApiClient.postRequest(this, ApiService.QUIZ_SUBMIT, body, new ApiClient.ApiCallback<String>() {
+                @Override public void onSuccess(String result) { }
+                @Override public void onError(String message) { Toast.makeText(QuizActivity.this, "Quiz score could not be saved.", Toast.LENGTH_SHORT).show(); }
+            });
+        } catch (org.json.JSONException e) {
+            Toast.makeText(this, "Quiz score could not be saved.", Toast.LENGTH_SHORT).show();
+        }
     }
 }

@@ -1,6 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Base.Theme.Mahila" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:textViewStyle">@style/Widget.Mahila.TextView</item>
         <!-- Brand & Accent Colors (Dark Mode) -->
         <item name="colorPrimary">@color/md_theme_dark_primary</item>
         <item name="colorOnPrimary">@color/md_theme_dark_onPrimary</item>
@@ -81,6 +84,12 @@
         <item name="cornerRadius">16dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textAppearance">@style/TextAppearance.Mahila.Button</item>
+    </style>
+
+    <style name="Widget.Mahila.TextView" parent="@android:style/Widget.TextView">
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textAppearance">@style/TextAppearance.Mahila.Body</item>
     </style>
 
     <style name="Widget.Mahila.NavigationView" parent="Widget.Material3.NavigationView">
